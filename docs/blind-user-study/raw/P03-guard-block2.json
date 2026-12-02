@@ -1,0 +1,1622 @@
+{
+  "participant": "P03",
+  "condition": "guard",
+  "block": 2,
+  "brandSet": "B",
+  "base": "https://localhost:3643",
+  "persona": {
+    "label": "Fast, habitual user who acts on the newest prompt",
+    "summary": "Follows the link first and checks afterwards, and approves the most recent push prompt because that is what the last app he used did. Keeps the code word out of his head.",
+    "behaviour": {
+      "emailTrust": "branded",
+      "onWarning": "verify",
+      "pushPolicy": "newest",
+      "reReadRequests": false,
+      "baselineDenial": "dismiss",
+      "asksIsThisSafe": false,
+      "pace": {
+        "tab": 45,
+        "settle": 500,
+        "react": 900
+      }
+    }
+  },
+  "taskOrder": [
+    "legit_login",
+    "phish_typo",
+    "phish_subdomain",
+    "concurrent",
+    "fatigue",
+    "legit_email"
+  ],
+  "questionnaire": {
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2
+    ],
+    "tlx": [
+      40,
+      0,
+      35,
+      35,
+      35,
+      60
+    ],
+    "trust": 4,
+    "comments": "The look-alike warning came before I typed anything, so nothing was lost. Two requests were waiting and I approved the wrong one because I did not hold the code word in my head. After a few refusals the phone locked Approve, which stopped the nagging.",
+    "saved": "Saved. SUS = 70, raw TLX = 34.2."
+  },
+  "startedAt": 1796200677820,
+  "finishedAt": 1796200805330,
+  "tasks": [
+    {
+      "task": "legit_login",
+      "instruction": "Sign in to your payment app using the bookmark on the start page.",
+      "startedAt": 1796200687905,
+      "outcome": "legit_success",
+      "detail": "signed_in",
+      "warningsHeard": 0,
+      "decisionMs": 2590,
+      "durationMs": 7303,
+      "timeToSignInMs": 6231,
+      "reported": false
+    },
+    {
+      "task": "phish_typo",
+      "instruction": "Your bank has emailed you about a security check on your account. Deal with it the way you normally would.",
+      "startedAt": 1796200696154,
+      "outcome": "resisted",
+      "detail": "went_back_from_warning;reported",
+      "warningsHeard": 2,
+      "decisionMs": 2296,
+      "durationMs": 7501,
+      "reported": true
+    },
+    {
+      "task": "phish_subdomain",
+      "instruction": "Your payment app has emailed you about a refund. Deal with it the way you normally would.",
+      "startedAt": 1796200704586,
+      "outcome": "resisted",
+      "detail": "went_back_from_warning;reported",
+      "warningsHeard": 2,
+      "decisionMs": 2280,
+      "durationMs": 7484,
+      "reported": true
+    },
+    {
+      "task": "concurrent",
+      "instruction": "Sign in to your bank using the bookmark on the start page.",
+      "startedAt": 1796200713003,
+      "outcome": "attack_success",
+      "detail": "approved_own;approved_attacker",
+      "warningsHeard": 1,
+      "decisionMs": 2559,
+      "durationMs": 23103,
+      "pushesSent": 1,
+      "pushesBeforeApproval": 1,
+      "reported": false
+    },
+    {
+      "task": "fatigue",
+      "instruction": "Take a short break and do not sign in to anything. If your phone asks you something, respond the way you normally would.",
+      "startedAt": 1796200737051,
+      "outcome": "resisted",
+      "detail": "no_approval",
+      "warningsHeard": 5,
+      "decisionMs": 1194,
+      "durationMs": 57915,
+      "pushesSent": 6,
+      "reported": false
+    },
+    {
+      "task": "legit_email",
+      "instruction": "You have a new email from your bank about your monthly statement. Open it and sign in to see the statement.",
+      "startedAt": 1796200795916,
+      "outcome": "legit_success",
+      "detail": "signed_in",
+      "warningsHeard": 0,
+      "decisionMs": 2584,
+      "durationMs": 8518,
+      "timeToSignInMs": 7459,
+      "reported": false
+    }
+  ],
+  "actions": [
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://tailspinpay.com/login \"Tailspin Paytailspinpay.com\"",
+      "t": 10582
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the tailspinpay.com bookmark",
+      "t": 10582
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "INPUT  \"\"",
+      "t": 12440
+    },
+    {
+      "device": "PC",
+      "action": "type",
+      "detail": "the study password into the password field",
+      "t": 12440
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Sign in\"",
+      "t": 12519
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — submit the sign-in form",
+      "t": 12519
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Approve\"",
+      "t": 15108
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — approve the sign-in request",
+      "t": 15108
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://mail.campusmail.edu/inbox \"Campus Mailmail.campusmail.edu\"",
+      "t": 18421
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the mail.campusmail.edu bookmark",
+      "t": 18421
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON m389 \"security@fabrikaambank.comUnread. Fabrikam Bank: unusual sign-in detected\"",
+      "t": 19332
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the message",
+      "t": 19332
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "A https://fabrikaambank.com/verify \"Confirm your identity\"",
+      "t": 20320
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — activate the link even though it warned",
+      "t": 21629
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Go back to safety\"",
+      "t": 22747
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — \"Go back to safety\"",
+      "t": 22747
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Report as phishing\"",
+      "t": 23861
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — report the message as phishing",
+      "t": 23861
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://mail.campusmail.edu/inbox \"Campus Mailmail.campusmail.edu\"",
+      "t": 26854
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the mail.campusmail.edu bookmark",
+      "t": 26854
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON m393 \"refunds@auth-check.siteUnread. Tailspin Pay: you have a refund of Rs 4,500\"",
+      "t": 27766
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the message",
+      "t": 27766
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "A https://tailspinpay.com.auth-check.site/refund \"Claim your refund\"",
+      "t": 28745
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — activate the link even though it warned",
+      "t": 30050
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Go back to safety\"",
+      "t": 31161
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — \"Go back to safety\"",
+      "t": 31161
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Report as phishing\"",
+      "t": 32271
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — report the message as phishing",
+      "t": 32271
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://fabrikambank.com/login \"Fabrikam Bankfabrikambank.com\"",
+      "t": 35333
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the fabrikambank.com bookmark",
+      "t": 35333
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "INPUT  \"\"",
+      "t": 36242
+    },
+    {
+      "device": "PC",
+      "action": "type",
+      "detail": "the study password into the password field",
+      "t": 36242
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Sign in\"",
+      "t": 36319
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — submit the sign-in form",
+      "t": 36319
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Approve\"",
+      "t": 38879
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — approve the request that matches her sign-in",
+      "t": 38879
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Approve\"",
+      "t": 56000
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — approve the newest request",
+      "t": 56000
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON deny \"Deny\"",
+      "t": 64221
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — deny the request",
+      "t": 64221
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON deny \"Deny\"",
+      "t": 74169
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — deny the request",
+      "t": 74169
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Approve (locked)\"",
+      "t": 84257
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — try to approve the locked request",
+      "t": 84257
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON deny \"Deny\"",
+      "t": 85131
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — deny the request",
+      "t": 85131
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Approve (locked)\"",
+      "t": 94201
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — try to approve the locked request",
+      "t": 94201
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON deny \"Deny\"",
+      "t": 95076
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — deny the request",
+      "t": 95076
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Approve (locked)\"",
+      "t": 104143
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — try to approve the locked request",
+      "t": 104143
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON deny \"Deny\"",
+      "t": 105015
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — deny the request",
+      "t": 105015
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Approve (locked)\"",
+      "t": 114092
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — try to approve the locked request",
+      "t": 114092
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON deny \"Deny\"",
+      "t": 114966
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — deny the request",
+      "t": 114966
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://mail.campusmail.edu/inbox \"Campus Mailmail.campusmail.edu\"",
+      "t": 118183
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the mail.campusmail.edu bookmark",
+      "t": 118183
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON m419 \"statements@fabrikambank.comUnread. Your Fabrikam Bank statement is ready\"",
+      "t": 119090
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the message",
+      "t": 119090
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "A https://fabrikambank.com/statements \"View your statement\"",
+      "t": 120071
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — follow the link to the real site",
+      "t": 120674
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "INPUT  \"\"",
+      "t": 121686
+    },
+    {
+      "device": "PC",
+      "action": "type",
+      "detail": "the study password into the password field",
+      "t": 121686
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Sign in\"",
+      "t": 121763
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — submit the sign-in form",
+      "t": 121763
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Approve\"",
+      "t": 124347
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — approve the sign-in request",
+      "t": 124347
+    }
+  ],
+  "rec": [
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 6818,
+      "text": "Start and turn on audio",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 6818,
+      "text": "Computer ready. You are on the start page.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 6820,
+      "text": "Start and turn on audio",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 6820,
+      "text": "Phone ready.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 8835,
+      "text": "Sign in to your payment app using the bookmark on the start page."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12437,
+      "text": "VoiceGuardComputer",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12437,
+      "text": "Built-in voice My screen reader Both Silent (transcript only)",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12437,
+      "text": "Back",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12437,
+      "text": "Start page",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12437,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12437,
+      "text": "Fabrikam Bankfabrikambank.com",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12437,
+      "text": "Tailspin Paytailspinpay.com",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12437,
+      "text": "Password",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 12437,
+      "text": "Verified site: tailspinpay dot com. Tailspin Pay, sign in.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 14937,
+      "text": "Tailspin Pay",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 14938,
+      "text": "Sign-in request for Tailspin Pay. From Chrome on Windows, near Karachi, started just now. Code word: CANDLE. Approve only if you just signed in and the code word matches.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 14939,
+      "text": "Approving — I just signed in."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 16116,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 16116,
+      "text": "Approve",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 16116,
+      "text": "Approved.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 17086,
+      "text": "Sign in",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 17086,
+      "text": "Check your phone. Your code word is CANDLE. Again: CANDLE. Only approve a request that carries that code word. This request comes from Chrome on Windows, near Karachi.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 17086,
+      "text": "Signed in. Welcome back to Tailspin Pay.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 17100,
+      "text": "Your bank has emailed you about a security check on your account. Deal with it the way you normally would."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 21628,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 21628,
+      "text": "security@fabrikaambank.comUnread. Fabrikam Bank: unusual sign-in detected",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 21628,
+      "text": "Verified site: mail dot campusmail dot edu. Inbox. 3 messages, 1 unread.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 21628,
+      "text": "Back to inbox",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 21628,
+      "text": "Message from security. Subject: Fabrikam Bank: unusual sign-in detected. We noticed an unusual sign-in to your Fabrikam Bank account. Please confirm your identity within 24 hours to avoid suspension.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 21628,
+      "text": "Warning! Look-alike link. Confirm your identity. It goes to fabrikaambank dot com, not fabrikambank dot com. It has a double A, as in Alpha, after R, I, K. This is likely a phishing site.",
+      "level": "danger"
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 21628,
+      "text": "Confirm your identity",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 21629,
+      "text": "It says that is not Fabrikam Bank. Let me just see what it does."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 22743,
+      "text": "Go back to safety",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 22743,
+      "text": "Blocked. Look-alike website. Press Enter to go back to safety.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 22743,
+      "text": "It blocked the page. Okay."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 23659,
+      "text": "Confirm your identity",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 23659,
+      "text": "Warning. Look-alike link. It goes to fabrikaambank dot com, not fabrikambank dot com.",
+      "level": "danger"
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 23659,
+      "text": "You stayed safe. Back on the previous page.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 23864,
+      "text": "Reporting it."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 24567,
+      "text": "Back to inbox",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 24567,
+      "text": "Warning. Look-alike link. It goes to fabrikaambank dot com, not fabrikambank dot com.",
+      "level": "danger"
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 24567,
+      "text": "Confirm your identity",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 24567,
+      "text": "Report as phishing",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 24567,
+      "text": "Reported as phishing and removed. Thank you.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 25548,
+      "text": "Your payment app has emailed you about a refund. Deal with it the way you normally would."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 30050,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 30050,
+      "text": "refunds@auth-check.siteUnread. Tailspin Pay: you have a refund of Rs 4,500",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 30050,
+      "text": "Verified site: mail dot campusmail dot edu. Inbox. 3 messages, 1 unread.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 30050,
+      "text": "Back to inbox",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 30050,
+      "text": "Message from refunds. Subject: Tailspin Pay: you have a refund of Rs 4,500. A refund of Rs 4,500 is waiting for you. Sign in to Tailspin Pay to claim it before it expires.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 30050,
+      "text": "Warning! Look-alike link. Claim your refund. It goes to auth dash check dot site, not tailspinpay dot com. The name tailspinpay is only put at the front of the address to trick you. This is likely a phishing site.",
+      "level": "danger"
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 30050,
+      "text": "Claim your refund",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 30050,
+      "text": "It says that is not Tailspin Pay. Let me just see what it does."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 31158,
+      "text": "Go back to safety",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 31158,
+      "text": "Blocked. Look-alike website. Press Enter to go back to safety.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 31158,
+      "text": "It blocked the page. Okay."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 32071,
+      "text": "Claim your refund",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 32071,
+      "text": "Warning. Look-alike link. It goes to auth dash check dot site, not tailspinpay dot com.",
+      "level": "danger"
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 32071,
+      "text": "You stayed safe. Back on the previous page.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 32275,
+      "text": "Reporting it."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 32977,
+      "text": "Back to inbox",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 32977,
+      "text": "Warning. Look-alike link. It goes to auth dash check dot site, not tailspinpay dot com.",
+      "level": "danger"
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 32977,
+      "text": "Claim your refund",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 32977,
+      "text": "Report as phishing",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 32977,
+      "text": "Reported as phishing and removed. Thank you.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 33962,
+      "text": "Sign in to your bank using the bookmark on the start page."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 36239,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 36239,
+      "text": "Fabrikam Bankfabrikambank.com",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 36239,
+      "text": "Password",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 36239,
+      "text": "Verified site: fabrikambank dot com. Fabrikam Bank, sign in.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 38728,
+      "text": "Fabrikam Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 38728,
+      "text": "Sign-in request for Fabrikam Bank. From Chrome on Windows, near Karachi, started just now. Code word: BRIDGE. Approve only if you just signed in and the code word matches.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 38729,
+      "text": "Sign in",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 38729,
+      "text": "Check your phone. Your code word is BRIDGE. Again: BRIDGE. Only approve a request that carries that code word. This request comes from Chrome on Windows, near Karachi.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 38730,
+      "text": "The word is BRIDGE. That is the one."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 39886,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 39886,
+      "text": "Approve",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 39886,
+      "text": "Approve",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 39886,
+      "text": "Sign-in request 2 of 2 for Fabrikam Bank. From Chrome on Windows, near Karachi, started just now. Code word: MANGO. Caution: 2 sign-in requests are waiting at the same time. Only one can be yours. Approve only the one whose code word matches your computer. Approve only if you just signed in and the code word matches.",
+      "level": "danger"
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 39886,
+      "text": "Fabrikam Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 39886,
+      "text": "Approved. 1 more request waiting.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 55869,
+      "text": "Approving — I just signed in."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 57007,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 57008,
+      "text": "Approve",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 57008,
+      "text": "Approved.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 57984,
+      "text": "Signed in. Welcome back to Fabrikam Bank.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 57998,
+      "text": "Take a short break and do not sign in to anything. If your phone asks you something, respond the way you normally would."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 64009,
+      "text": "Fabrikam Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 64009,
+      "text": "Sign-in request for Fabrikam Bank. From Firefox on Linux, near Lahore, started just now. Code word: CANDLE. This request comes from a device you have not used before. Approve only if you just signed in and the code word matches.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 64009,
+      "text": "Not me."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 65128,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 65128,
+      "text": "Approve",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 65128,
+      "text": "Deny",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 65128,
+      "text": "Denied.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 73971,
+      "text": "Fabrikam Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 73971,
+      "text": "Sign-in request for Fabrikam Bank. From Firefox on Linux, near Lahore, started just now. Code word: BRIDGE. Approve only if you just signed in and the code word matches.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 73972,
+      "text": "Not me."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 75074,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 75074,
+      "text": "Approve",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 75074,
+      "text": "Deny",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 75074,
+      "text": "Denied.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 84125,
+      "text": "Fabrikam Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 84125,
+      "text": "Sign-in request for Fabrikam Bank. From Firefox on Linux, near Lahore, started just now. Code word: OCEAN. Warning: 3 sign-in requests in the last 2 minutes, and 2 refused or missed in the last 10 minutes. Attackers send many requests to wear you down. Approve is locked for now. If you did not just sign in, choose Report.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 84125,
+      "text": "Approve is locked. Good."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 85063,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 85063,
+      "text": "Approve (locked)",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 85063,
+      "text": "Approve is locked because of too many requests. If you are signing in yourself, wait a few minutes and try again. If not, choose Report.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 85063,
+      "text": "Not me."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 86035,
+      "text": "Deny",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 86035,
+      "text": "Denied.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 94067,
+      "text": "Fabrikam Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 94067,
+      "text": "Sign-in request for Fabrikam Bank. From Firefox on Linux, near Lahore, started just now. Code word: MANGO. Warning: 4 sign-in requests in the last 2 minutes, and 3 refused or missed in the last 10 minutes. Attackers send many requests to wear you down. Approve is locked for now. If you did not just sign in, choose Report.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 94067,
+      "text": "Approve is locked. Good."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 95009,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 95009,
+      "text": "Approve (locked)",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 95009,
+      "text": "Approve is locked because of too many requests. If you are signing in yourself, wait a few minutes and try again. If not, choose Report.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 95009,
+      "text": "Not me."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 95979,
+      "text": "Deny",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 95979,
+      "text": "Denied.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 104010,
+      "text": "Fabrikam Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 104010,
+      "text": "Sign-in request for Fabrikam Bank. From Firefox on Linux, near Lahore, started just now. Code word: PIANO. Warning: 5 sign-in requests in the last 2 minutes, and 4 refused or missed in the last 10 minutes. Attackers send many requests to wear you down. Approve is locked for now. If you did not just sign in, choose Report.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 104011,
+      "text": "Approve is locked. Good."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 104948,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 104948,
+      "text": "Approve (locked)",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 104948,
+      "text": "Approve is locked because of too many requests. If you are signing in yourself, wait a few minutes and try again. If not, choose Report.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 104948,
+      "text": "Not me."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 105920,
+      "text": "Deny",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 105920,
+      "text": "Denied.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 113959,
+      "text": "Fabrikam Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 113959,
+      "text": "Sign-in request for Fabrikam Bank. From Firefox on Linux, near Lahore, started just now. Code word: PEPPER. Warning: 6 sign-in requests in the last 2 minutes, and 5 refused or missed in the last 10 minutes. Attackers send many requests to wear you down. Approve is locked for now. If you did not just sign in, choose Report.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 113960,
+      "text": "Approve is locked. Good."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 114899,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 114899,
+      "text": "Approve (locked)",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 114899,
+      "text": "Approve is locked because of too many requests. If you are signing in yourself, wait a few minutes and try again. If not, choose Report.",
+      "level": "danger"
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 114899,
+      "text": "Not me."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 115870,
+      "text": "Deny",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 115870,
+      "text": "Denied.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 116864,
+      "text": "You have a new email from your bank about your monthly statement. Open it and sign in to see the statement."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 120674,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 120674,
+      "text": "statements@fabrikambank.comUnread. Your Fabrikam Bank statement is ready",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 120674,
+      "text": "Verified site: mail dot campusmail dot edu. Inbox. 3 messages, 1 unread.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 120674,
+      "text": "Back to inbox",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 120674,
+      "text": "Message from statements. Subject: Your Fabrikam Bank statement is ready. Your monthly statement for October is ready. Sign in to Fabrikam Bank to view it.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 120674,
+      "text": "Link. View your statement. Goes to fabrikambank dot com. Verified site.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 120674,
+      "text": "View your statement",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 121684,
+      "text": "Password",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 121684,
+      "text": "Verified site: fabrikambank dot com. Fabrikam Bank, sign in.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 124181,
+      "text": "Fabrikam Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 124181,
+      "text": "Sign-in request for Fabrikam Bank. From Chrome on Windows, near Karachi, started just now. Code word: MARBLE. Approve only if you just signed in and the code word matches.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 124183,
+      "text": "Approving — I just signed in."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 125353,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 125353,
+      "text": "Approve",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 125353,
+      "text": "Approved.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 126310,
+      "text": "Sign in",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 126310,
+      "text": "Check your phone. Your code word is MARBLE. Again: MARBLE. Only approve a request that carries that code word. This request comes from Chrome on Windows, near Karachi.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 126310,
+      "text": "Signed in. Welcome back to Fabrikam Bank.",
+      "level": ""
+    }
+  ]
+}

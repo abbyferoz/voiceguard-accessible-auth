@@ -1,0 +1,16 @@
+{
+  "name": "voiceguard-blind-user-runner",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Drives VoiceGuard keyboard-only as simulated blind users and writes participant-sheet evidence.",
+  "scripts": {
+    "study": "node run-blind-user.js",
+    "study:all": "node run-blind-user.js --all",
+    "build-sheets": "node build-sheets.js",
+    "diag": "node diag.js",
+    "clean-exports": "node clean-exports.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

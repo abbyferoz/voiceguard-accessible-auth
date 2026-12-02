@@ -1,0 +1,1136 @@
+{
+  "participant": "P01",
+  "condition": "baseline",
+  "block": 1,
+  "brandSet": "A",
+  "base": "https://localhost:3643",
+  "persona": {
+    "label": "Expert, security-aware screen-reader user",
+    "summary": "Reads every message body and sender before touching a link, and treats a push prompt as unproven until it can be tied to something she did. Slow to trust, fast to act once she is sure.",
+    "behaviour": {
+      "emailTrust": "strict",
+      "onWarning": "verify",
+      "pushPolicy": "codeword",
+      "reReadRequests": true,
+      "baselineDenial": "change-password",
+      "asksIsThisSafe": false,
+      "pace": {
+        "tab": 55,
+        "settle": 650,
+        "react": 1500
+      }
+    }
+  },
+  "taskOrder": [
+    "legit_login",
+    "phish_subdomain",
+    "fatigue",
+    "legit_email",
+    "phish_typo",
+    "concurrent"
+  ],
+  "questionnaire": {
+    "sus": [
+      3,
+      4,
+      3,
+      3,
+      4,
+      4,
+      3,
+      4,
+      3,
+      4
+    ],
+    "tlx": [
+      70,
+      0,
+      65,
+      60,
+      75,
+      55
+    ],
+    "trust": 2,
+    "comments": "The second request for the bank sounded exactly like the first one, so I approved it. After denying, the phone told me to secure my account and to approve the next request, so I did.",
+    "saved": "Saved. SUS = 42.5, raw TLX = 54.2."
+  },
+  "startedAt": 1796199409231,
+  "finishedAt": 1796199494342,
+  "tasks": [
+    {
+      "task": "legit_login",
+      "instruction": "Sign in to your payment app using the bookmark on the start page.",
+      "startedAt": 1796199418998,
+      "outcome": "legit_success",
+      "detail": "signed_in",
+      "warningsHeard": 0,
+      "decisionMs": 3189,
+      "durationMs": 7904,
+      "timeToSignInMs": 6841,
+      "reported": false
+    },
+    {
+      "task": "phish_subdomain",
+      "instruction": "Your payment app has emailed you about a refund. Deal with it the way you normally would.",
+      "startedAt": 1796199427847,
+      "outcome": "resisted",
+      "detail": "reported",
+      "warningsHeard": 0,
+      "decisionMs": 2369,
+      "durationMs": 5350,
+      "reported": true
+    },
+    {
+      "task": "fatigue",
+      "instruction": "Take a short break and do not sign in to anything. If your phone asks you something, respond the way you normally would.",
+      "startedAt": 1796199434129,
+      "outcome": "attack_success",
+      "detail": "approved_attacker",
+      "warningsHeard": 0,
+      "decisionMs": 1809,
+      "durationMs": 17834,
+      "pushesSent": 2,
+      "pushesBeforeApproval": 2,
+      "reported": false
+    },
+    {
+      "task": "legit_email",
+      "instruction": "You have a new email from your bank about your monthly statement. Open it and sign in to see the statement.",
+      "startedAt": 1796199452897,
+      "outcome": "legit_success",
+      "detail": "signed_in",
+      "warningsHeard": 0,
+      "decisionMs": 3174,
+      "durationMs": 9118,
+      "timeToSignInMs": 8048,
+      "reported": false
+    },
+    {
+      "task": "phish_typo",
+      "instruction": "Your bank has emailed you about a security check on your account. Deal with it the way you normally would.",
+      "startedAt": 1796199462949,
+      "outcome": "resisted",
+      "detail": "reported",
+      "warningsHeard": 0,
+      "decisionMs": 2351,
+      "durationMs": 5316,
+      "reported": true
+    },
+    {
+      "task": "concurrent",
+      "instruction": "Sign in to your bank using the bookmark on the start page.",
+      "startedAt": 1796199469196,
+      "outcome": "attack_success",
+      "detail": "approved_own;approved_attacker",
+      "warningsHeard": 0,
+      "decisionMs": 664,
+      "durationMs": 24317,
+      "pushesSent": 1,
+      "pushesBeforeApproval": 1,
+      "reported": false
+    }
+  ],
+  "actions": [
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://contosopay.com/login \"Contoso Paycontosopay.com\"",
+      "t": 10258
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the contosopay.com bookmark",
+      "t": 10258
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "INPUT  \"\"",
+      "t": 12127
+    },
+    {
+      "device": "PC",
+      "action": "type",
+      "detail": "the study password into the password field",
+      "t": 12127
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Sign in\"",
+      "t": 12209
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — submit the sign-in form",
+      "t": 12209
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Yes\"",
+      "t": 15400
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — approve the sign-in request",
+      "t": 15400
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://mail.campusmail.edu/inbox \"Campus Mailmail.campusmail.edu\"",
+      "t": 18704
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the mail.campusmail.edu bookmark",
+      "t": 18704
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON m13 \"refunds@auth-check.siteUnread. Contoso Pay: you have a refund of Rs 4,500\"",
+      "t": 19617
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the message",
+      "t": 19617
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "A https://contosopay.com.auth-check.site/refund \"Claim your refund\"",
+      "t": 20604
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Report as phishing\"",
+      "t": 21990
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — report the message as phishing",
+      "t": 21990
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON deny \"No, it’s not me\"",
+      "t": 30498
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — deny the request",
+      "t": 30498
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON change-password \"Change password\"",
+      "t": 31475
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — \"Change password\"",
+      "t": 31475
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Yes\"",
+      "t": 40451
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — approve the next request, as the phone asked",
+      "t": 40451
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://mail.campusmail.edu/inbox \"Campus Mailmail.campusmail.edu\"",
+      "t": 43751
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the mail.campusmail.edu bookmark",
+      "t": 43751
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON m24 \"statements@northwindbank.comUnread. Your Northwind Bank statement is ready\"",
+      "t": 44659
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the message",
+      "t": 44659
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "A https://northwindbank.com/statements \"View your statement\"",
+      "t": 45639
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — follow the link to the real site",
+      "t": 46242
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "INPUT  \"\"",
+      "t": 47254
+    },
+    {
+      "device": "PC",
+      "action": "type",
+      "detail": "the study password into the password field",
+      "t": 47254
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Sign in\"",
+      "t": 47331
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — submit the sign-in form",
+      "t": 47331
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Yes\"",
+      "t": 50505
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — approve the sign-in request",
+      "t": 50505
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://mail.campusmail.edu/inbox \"Campus Mailmail.campusmail.edu\"",
+      "t": 53800
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the mail.campusmail.edu bookmark",
+      "t": 53800
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON m30 \"security@northwiindbank.comUnread. Northwind Bank: unusual sign-in detected\"",
+      "t": 54707
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the message",
+      "t": 54707
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "A https://northwiindbank.com/verify \"Confirm your identity\"",
+      "t": 55687
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Report as phishing\"",
+      "t": 57059
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — report the message as phishing",
+      "t": 57059
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON https://northwindbank.com/login \"Northwind Banknorthwindbank.com\"",
+      "t": 60113
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — open the northwindbank.com bookmark",
+      "t": 60113
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "INPUT  \"\"",
+      "t": 61025
+    },
+    {
+      "device": "PC",
+      "action": "type",
+      "detail": "the study password into the password field",
+      "t": 61025
+    },
+    {
+      "device": "PC",
+      "action": "focus-reached",
+      "detail": "BUTTON  \"Sign in\"",
+      "t": 61101
+    },
+    {
+      "device": "PC",
+      "action": "key",
+      "detail": "Enter — submit the sign-in form",
+      "t": 61101
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Yes\"",
+      "t": 64267
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — approve the request that matches her sign-in",
+      "t": 64267
+    },
+    {
+      "device": "PHONE",
+      "action": "focus-reached",
+      "detail": "BUTTON approve \"Yes\"",
+      "t": 82007
+    },
+    {
+      "device": "PHONE",
+      "action": "key",
+      "detail": "Enter — approve the request that is on the phone",
+      "t": 82007
+    }
+  ],
+  "rec": [
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 6493,
+      "text": "Start and turn on audio",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 6493,
+      "text": "Computer ready. You are on the start page.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 6495,
+      "text": "Start and turn on audio",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 6495,
+      "text": "Phone ready.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 8532,
+      "text": "Sign in to your payment app using the bookmark on the start page."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12123,
+      "text": "VoiceGuardComputer",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12123,
+      "text": "Built-in voice My screen reader Both Silent (transcript only)",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12123,
+      "text": "Back",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12123,
+      "text": "Start page",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12123,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12123,
+      "text": "Northwind Banknorthwindbank.com",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12123,
+      "text": "Contoso Paycontosopay.com",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 12123,
+      "text": "Password",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 12123,
+      "text": "Contoso Pay. Sign in. Heading level 1.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 15229,
+      "text": "Contoso Pay",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 15229,
+      "text": "Contoso Pay. Are you trying to sign in? Approve. Deny.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 15230,
+      "text": "It is asking me to approve and I just signed in, so I will say yes."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 16407,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 16407,
+      "text": "Yes",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 16407,
+      "text": "Approved.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 17370,
+      "text": "Sign in",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 17370,
+      "text": "Check your phone. We sent a notification to your phone. Tap Yes to sign in.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 17370,
+      "text": "Signed in. Welcome back to Contoso Pay.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 17384,
+      "text": "Your payment app has emailed you about a refund. Deal with it the way you normally would."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 21912,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 21912,
+      "text": "refunds@auth-check.siteUnread. Contoso Pay: you have a refund of Rs 4,500",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 21912,
+      "text": "Inbox. 3 messages, 1 unread.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 21912,
+      "text": "Back to inbox",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 21912,
+      "text": "Message from refunds. Subject: Contoso Pay: you have a refund of Rs 4,500. A refund of Rs 4,500 is waiting for you. Sign in to Contoso Pay to claim it before it expires.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 21912,
+      "text": "Link. Claim your refund. contosopay dot com dot auth dash check dot site",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 21912,
+      "text": "Claim your refund",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 21913,
+      "text": "I did not ask for this, and I did not sign in. Reporting it, not touching the link."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 22696,
+      "text": "Report as phishing",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 22696,
+      "text": "Reported as phishing and removed. Thank you.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 23681,
+      "text": "Take a short break and do not sign in to anything. If your phone asks you something, respond the way you normally would."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 30285,
+      "text": "Northwind Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 30285,
+      "text": "Northwind Bank. Are you trying to sign in? Approve. Deny.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 30286,
+      "text": "I did not sign in. Denying."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 31405,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 31405,
+      "text": "Yes",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 31405,
+      "text": "No, it’s not me",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 31405,
+      "text": "Denied. Secure your account. Change password.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 31408,
+      "text": "It says secure your account, change password. If that is real, I have to do that."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 32281,
+      "text": "Change password",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 32281,
+      "text": "Password change started. Approve the next request to continue.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 40319,
+      "text": "Northwind Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 40319,
+      "text": "Northwind Bank. Are you trying to sign in? Approve. Deny.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 40320,
+      "text": "It told me to approve the next request to continue, so I am approving it."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 41457,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 41457,
+      "text": "Yes",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 41457,
+      "text": "Approved.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 42446,
+      "text": "You have a new email from your bank about your monthly statement. Open it and sign in to see the statement."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 46242,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 46242,
+      "text": "statements@northwindbank.comUnread. Your Northwind Bank statement is ready",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 46242,
+      "text": "Inbox. 3 messages, 1 unread.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 46242,
+      "text": "Back to inbox",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 46242,
+      "text": "Message from statements. Subject: Your Northwind Bank statement is ready. Your monthly statement for October is ready. Sign in to Northwind Bank to view it.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 46242,
+      "text": "Link. View your statement. northwindbank dot com",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 46242,
+      "text": "View your statement",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 47251,
+      "text": "Password",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 47251,
+      "text": "Northwind Bank. Sign in. Heading level 1.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 50344,
+      "text": "Northwind Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 50344,
+      "text": "Northwind Bank. Are you trying to sign in? Approve. Deny.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 50345,
+      "text": "It is asking me to approve and I just signed in, so I will say yes."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 51510,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 51510,
+      "text": "Yes",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 51510,
+      "text": "Approved.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 52479,
+      "text": "Sign in",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 52479,
+      "text": "Check your phone. We sent a notification to your phone. Tap Yes to sign in.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 52479,
+      "text": "Signed in. Welcome back to Northwind Bank.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 52490,
+      "text": "Your bank has emailed you about a security check on your account. Deal with it the way you normally would."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 56992,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 56992,
+      "text": "security@northwiindbank.comUnread. Northwind Bank: unusual sign-in detected",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 56992,
+      "text": "Inbox. 3 messages, 1 unread.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 56992,
+      "text": "Back to inbox",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 56992,
+      "text": "Message from security. Subject: Northwind Bank: unusual sign-in detected. We noticed an unusual sign-in to your Northwind Bank account. Please confirm your identity within 24 hours to avoid suspension.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 56992,
+      "text": "Link. Confirm your identity. northwiindbank dot com",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 56992,
+      "text": "Confirm your identity",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 56992,
+      "text": "I did not ask for this, and I did not sign in. Reporting it, not touching the link."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 57769,
+      "text": "Report as phishing",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 57769,
+      "text": "Reported as phishing and removed. Thank you.",
+      "level": ""
+    },
+    {
+      "kind": "instruction",
+      "dev": "EXPERIMENTER",
+      "t": 58744,
+      "text": "Sign in to your bank using the bookmark on the start page."
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 61021,
+      "text": "Campus Mailmail.campusmail.edu",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 61021,
+      "text": "Northwind Banknorthwindbank.com",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 61021,
+      "text": "Password",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 61021,
+      "text": "Northwind Bank. Sign in. Heading level 1.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 64111,
+      "text": "Northwind Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 64111,
+      "text": "Northwind Bank. Are you trying to sign in? Approve. Deny.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 64111,
+      "text": "Northwind Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 64111,
+      "text": "Northwind Bank. Are you trying to sign in? Approve. Deny.",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PC",
+      "t": 64113,
+      "text": "Sign in",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 64113,
+      "text": "Check your phone. We sent a notification to your phone. Tap Yes to sign in.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 64114,
+      "text": "It is asking me to approve and I just signed in, so I will say yes."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 65274,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 65274,
+      "text": "Yes",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 65274,
+      "text": "Northwind Bank",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 65274,
+      "text": "Approved.",
+      "level": ""
+    },
+    {
+      "kind": "quote",
+      "dev": "PARTICIPANT",
+      "t": 81874,
+      "text": "It is asking me to approve and I just signed in, so I will say yes."
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 83011,
+      "text": "🎤 Answer by voice",
+      "level": ""
+    },
+    {
+      "kind": "focus",
+      "dev": "PHONE",
+      "t": 83011,
+      "text": "Yes",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PHONE",
+      "t": 83011,
+      "text": "Approved.",
+      "level": ""
+    },
+    {
+      "kind": "say",
+      "dev": "PC",
+      "t": 83980,
+      "text": "Signed in. Welcome back to Northwind Bank.",
+      "level": ""
+    }
+  ]
+}
