@@ -128,7 +128,7 @@ Our contributions are:
 %======================================================================
 \section{Background and Related Work}
 
-\textbf{AWARE and \emph{Broken Access}.} AWARE~\cite{brokenaccess} records what a screen reader says, transcribes it, and scores how much information survives using TF-IDF cosine similarity. It then simulates attacks and re-runs the check after fixes. Across six screen readers and twelve authentication methods it found 100\% audio similarity between \dom{bankofamerica.com} and \dom{bankoffamerica.com}; that the attacker's push replaces the victim's in Google Push (VoiceOver, TalkBack) and Duo Push; and that comprehension collapses at faster speech rates (37\% at the default rate, 0\% at 80\% and above). It also cites prior work in which only 5\% of users noticed a concurrent-login attack~\cite{jubur2021}. We reuse its similarity metric so our numbers compare directly.
+\textbf{AWARE and \emph{Broken Access}.} AWARE~\cite{brokenaccess} records what a screen reader says, transcribes it, and scores how much information survives using TF-IDF cosine similarity. It then simulates attacks and re-runs the check after fixes. Across six screen readers and twelve authentication methods it found 100\% audio similarity between \dom{bankofamerica.com} and \dom{bankoffamerica.com}; that the attacker's push replaces the victim's in Google Push (VoiceOver, TalkBack) and Duo Push; and that comprehension collapses at faster speech rates (37\% at the default rate, 0\% at 80\% and above). It also reports, from prior work, that only 5\% of users noticed a concurrent-login attack. We reuse its similarity metric so our numbers compare directly.
 
 \textbf{Accessible authentication.} Blind users face authentication barriers well beyond security: CAPTCHAs, time-outs and inaccessible second factors~\cite{dosono2015,lazar2007}. Prior systems redesigned the \emph{input} of secrets for non-visual use, for example PassChords for touchscreens~\cite{azenkot2012}. WCAG~2.2~\cite{wcag22} adds an ``accessible authentication'' criterion and requires adjustable time limits; WAI-ARIA live regions~\cite{aria12} are the standard way to make dynamic changes audible. VoiceGuard builds on these, but addresses the \emph{security signals} of authentication rather than its input.
 
@@ -680,69 +680,69 @@ RQ5 & Achieved & 100\% to 60.4\% similarity for the paper's pair; fakes that sou
 Next steps are a counterbalanced study with 20 blind and visually impaired participants after ethics approval, with the protocol and console already built; an enforced code-word choice in place of the Approve button; replication with recorded screen-reader audio; an NVDA add-on for real browsing; and service-side support for no-override pushes and spoken code words.
 
 %======================================================================
-% References compiled from memory; check every entry (authors, venue, year,
-% pages) against the publisher before submission.
+% Every entry below was checked against the publisher, DBLP, PubMed, USENIX,
+% W3C, IETF or Unicode listing (December 2026).
 \begin{thebibliography}{99}
 
 \bibitem{brokenaccess}
-M.~A. Akanda, A.~T. Mahdad, and N.~Saxena, ``Broken Access: On the challenges of screen reader assisted two-factor and passwordless authentication,'' in \emph{Proc. ACM Web Conference (WWW '25)}, Sydney, Australia, 2025.
+M.~M.~R.~R. Akanda, A.~T. Mahdad, and N.~Saxena, ``Broken Access: On the challenges of screen reader assisted two-factor and passwordless authentication,'' in \emph{Proc. ACM Web Conference (WWW '25)}, Sydney, Australia, 2025, doi: 10.1145/3696410.3714579.
 
 \bibitem{gbd2021}
 GBD 2019 Blindness and Vision Impairment Collaborators, ``Trends in prevalence of blindness and distance and near vision impairment over 30 years: An analysis for the Global Burden of Disease Study,'' \emph{The Lancet Global Health}, vol.~9, no.~2, pp.~e130--e143, 2021.
 
 \bibitem{lazar2007}
-J.~Lazar, A.~Allen, J.~Kleinman, and C.~Malarkey, ``What frustrates screen reader users on the web: A study of 100 blind users,'' \emph{International Journal of Human-Computer Interaction}, vol.~22, no.~3, pp.~247--269, 2007.
+J.~Lazar, A.~Allen, J.~Kleinman, and C.~Malarkey, ``What frustrates screen reader users on the web: A study of 100 blind users,'' \emph{International Journal of Human-Computer Interaction}, vol.~22, no.~3, pp.~247--269, 2007, doi: 10.1080/10447310709336964.
 
 \bibitem{dosono2015}
-B.~Dosono, J.~Hayes, and Y.~Wang, ```I'm stuck!': A contextual inquiry of people with visual impairments in authentication,'' in \emph{Proc. Symposium on Usable Privacy and Security (SOUPS)}, 2015.
+B.~Dosono, J.~Hayes, and Y.~Wang, ```I'm stuck!': A contextual inquiry of people with visual impairments in authentication,'' in \emph{Proc. Symposium on Usable Privacy and Security (SOUPS)}, Ottawa, Canada, 2015, pp.~151--168.
 
 \bibitem{azenkot2012}
-S.~Azenkot, K.~Rector, R.~Ladner, and J.~Wobbrock, ``PassChords: Secure multi-touch authentication for blind people,'' in \emph{Proc. ACM SIGACCESS Conference on Computers and Accessibility (ASSETS)}, 2012.
+S.~Azenkot, K.~Rector, R.~Ladner, and J.~Wobbrock, ``PassChords: Secure multi-touch authentication for blind people,'' in \emph{Proc. ACM SIGACCESS Conference on Computers and Accessibility (ASSETS)}, 2012, pp.~159--166, doi: 10.1145/2384916.2384945.
 
 \bibitem{jubur2021}
-M.~Jubur, P.~Shrestha, N.~Saxena, W.~Ahmad, and L.~Zhang, ``Bypassing push-based second factor and passwordless authentication with human-indistinguishable notifications,'' in \emph{Proc. ACM Asia Conference on Computer and Communications Security (ASIA CCS)}, 2021.
+M.~Jubur, P.~Shrestha, N.~Saxena, and J.~Prakash, ``Bypassing push-based second factor and passwordless authentication with human-indistinguishable notifications,'' in \emph{Proc. ACM Asia Conference on Computer and Communications Security (ASIA CCS)}, 2021, pp.~447--461, doi: 10.1145/3433210.3453084.
 
 \bibitem{wcag22}
-W3C, ``Web Content Accessibility Guidelines (WCAG) 2.2,'' W3C Recommendation, 2023.
+W3C, ``Web Content Accessibility Guidelines (WCAG) 2.2,'' W3C Recommendation, Oct. 2023. [Online]. Available: \url{https://www.w3.org/TR/WCAG22/}
 
 \bibitem{aria12}
-W3C, ``Accessible Rich Internet Applications (WAI-ARIA) 1.2,'' W3C Recommendation, 2023.
+W3C, ``Accessible Rich Internet Applications (WAI-ARIA) 1.2,'' W3C Recommendation, Jun. 2023. [Online]. Available: \url{https://www.w3.org/TR/wai-aria-1.2/}
 
 \bibitem{homograph}
-E.~Gabrilovich and A.~Gontmakher, ``The homograph attack,'' \emph{Communications of the ACM}, vol.~45, no.~2, p.~128, 2002.
+E.~Gabrilovich and A.~Gontmakher, ``The homograph attack,'' \emph{Communications of the ACM}, vol.~45, no.~2, p.~128, 2002, doi: 10.1145/503124.503156.
 
 \bibitem{typosquat}
-J.~Szurdi, B.~Kocso, G.~Cseh, J.~Spring, M.~Felegyhazi, and C.~Kanich, ``The long `taile' of typosquatting domain names,'' in \emph{Proc. USENIX Security Symposium}, 2014.
+J.~Szurdi, B.~Kocso, G.~Cseh, J.~Spring, M.~Felegyhazi, and C.~Kanich, ``The long `taile' of typosquatting domain names,'' in \emph{Proc. 23rd USENIX Security Symposium}, 2014, pp.~191--206.
 
 \bibitem{combosquat}
-P.~Kintis \emph{et~al.}, ``Hiding in plain sight: A longitudinal study of combosquatting abuse,'' in \emph{Proc. ACM Conference on Computer and Communications Security (CCS)}, 2017.
+P.~Kintis, N.~Miramirkhani, C.~Lever, Y.~Chen, R.~Romero-G\'omez, N.~Pitropakis, N.~Nikiforakis, and M.~Antonakakis, ``Hiding in plain sight: A longitudinal study of combosquatting abuse,'' in \emph{Proc. ACM Conference on Computer and Communications Security (CCS)}, 2017, pp.~569--586, doi: 10.1145/3133956.3134002.
 
 \bibitem{tr39}
-Unicode Consortium, ``Unicode Technical Standard \#39: Unicode Security Mechanisms.''
+M.~Davis and M.~Suignard, ``Unicode Technical Standard \#39: Unicode Security Mechanisms,'' Unicode Consortium. [Online]. Available: \url{https://www.unicode.org/reports/tr39/}
 
 \bibitem{punycode}
-A.~Costello, ``Punycode: A Bootstring encoding of Unicode for Internationalized Domain Names in Applications (IDNA),'' IETF RFC 3492, 2003.
+A.~Costello, ``Punycode: A Bootstring encoding of Unicode for Internationalized Domain Names in Applications (IDNA),'' IETF RFC 3492, Mar. 2003.
 
 \bibitem{dhamija2006}
-R.~Dhamija, J.~D. Tygar, and M.~Hearst, ``Why phishing works,'' in \emph{Proc. ACM CHI Conference on Human Factors in Computing Systems}, 2006.
+R.~Dhamija, J.~D. Tygar, and M.~Hearst, ``Why phishing works,'' in \emph{Proc. ACM CHI Conference on Human Factors in Computing Systems}, 2006, pp.~581--590, doi: 10.1145/1124772.1124861.
 
 \bibitem{egelman2008}
-S.~Egelman, L.~F. Cranor, and J.~Hong, ``You've been warned: An empirical study of the effectiveness of web browser phishing warnings,'' in \emph{Proc. ACM CHI Conference on Human Factors in Computing Systems}, 2008.
+S.~Egelman, L.~F. Cranor, and J.~Hong, ``You've been warned: An empirical study of the effectiveness of web browser phishing warnings,'' in \emph{Proc. ACM CHI Conference on Human Factors in Computing Systems}, 2008, pp.~1065--1074, doi: 10.1145/1357054.1357219.
 
 \bibitem{akhawe2013}
-D.~Akhawe and A.~P. Felt, ``Alice in Warningland: A large-scale field study of browser security warning effectiveness,'' in \emph{Proc. USENIX Security Symposium}, 2013.
+D.~Akhawe and A.~P. Felt, ``Alice in Warningland: A large-scale field study of browser security warning effectiveness,'' in \emph{Proc. 22nd USENIX Security Symposium}, 2013, pp.~257--272.
 
 \bibitem{nielsen1994}
-J.~Nielsen, ``Enhancing the explanatory power of usability heuristics,'' in \emph{Proc. ACM CHI Conference on Human Factors in Computing Systems}, 1994.
+J.~Nielsen, ``Enhancing the explanatory power of usability heuristics,'' in \emph{Proc. ACM CHI Conference on Human Factors in Computing Systems}, 1994, pp.~152--158, doi: 10.1145/191666.191729.
 
 \bibitem{sus}
-J.~Brooke, ``SUS: A `quick and dirty' usability scale,'' in \emph{Usability Evaluation in Industry}, 1996.
+J.~Brooke, ``SUS: A `quick and dirty' usability scale,'' in \emph{Usability Evaluation in Industry}, P.~W. Jordan, B.~Thomas, B.~A. Weerdmeester, and I.~L. McClelland, Eds. London, U.K.: Taylor \& Francis, 1996, pp.~189--194.
 
 \bibitem{bangor2008}
-A.~Bangor, P.~T. Kortum, and J.~T. Miller, ``An empirical evaluation of the System Usability Scale,'' \emph{International Journal of Human-Computer Interaction}, vol.~24, no.~6, pp.~574--594, 2008.
+A.~Bangor, P.~T. Kortum, and J.~T. Miller, ``An empirical evaluation of the System Usability Scale,'' \emph{International Journal of Human-Computer Interaction}, vol.~24, no.~6, pp.~574--594, 2008, doi: 10.1080/10447310802205776.
 
 \bibitem{tlx}
-S.~G. Hart and L.~E. Staveland, ``Development of NASA-TLX (Task Load Index): Results of empirical and theoretical research,'' \emph{Advances in Psychology}, vol.~52, pp.~139--183, 1988.
+S.~G. Hart and L.~E. Staveland, ``Development of NASA-TLX (Task Load Index): Results of empirical and theoretical research,'' in \emph{Human Mental Workload}, P.~A. Hancock and N.~Meshkati, Eds., Advances in Psychology, vol.~52. Amsterdam, The Netherlands: North-Holland, 1988, pp.~139--183.
 
 \end{thebibliography}
 
