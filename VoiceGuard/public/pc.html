@@ -16,7 +16,7 @@
 </div>
 
 <header class="topbar">
-  <a class="brand" href="/">Voice<span>Guard</span><span class="page-name">Computer</span></a>
+  <a class="brand" href="/" aria-label="VoiceGuard home">Voice<span>Guard</span><span class="page-name">Computer</span></a>
   <div class="controls">
     <span id="cond" class="pill">Connecting</span>
     <label for="voice-mode">Voice</label>
@@ -208,7 +208,7 @@
         <h1>${esc(m.subject)}</h1>
         <p class="muted">From: ${esc(m.from)}</p>
         <p>${esc(m.body)}</p>
-        ${m.link ? `<p><a class="link" href="#" data-url="${esc(m.link)}">${esc(m.linkText || m.link)}</a></p>` : ''}
+        ${m.link ? `<p><a class="link" href="#" data-url="${esc(m.link)}" data-speaks-on-focus>${esc(m.linkText || m.link)}</a></p>` : ''}
         <div class="row" style="margin-top:16px">
           <button id="report">Report as phishing</button>
           <button id="delete">Delete</button>

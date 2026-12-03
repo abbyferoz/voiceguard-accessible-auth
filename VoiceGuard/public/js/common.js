@@ -127,14 +127,18 @@ const VG = (() => {
     const o = { interrupt: true, earcon: null, level: '', ...(opts || {}) };
     if (!text) return;
     if (o.interrupt) stopSpeech();
-    transcript(text, o.level);
+    // Focus readouts are not app announcements: they stay out of the spoken-output log,
+    // which the study records and scores against.
+    if (o.record !== false) transcript(text, o.level);
     const mode = voiceMode();
     const delay = o.earcon ? earcon(o.earcon) : 0;
     if (mode === 'sr' || mode === 'both') announceLive(text, o);
     if ((mode === 'tts' || mode === 'both') && 'speechSynthesis' in window) {
       // Chrome's voices stop after roughly 15 s of continuous speech, so long
       // announcements are queued sentence by sentence.
-      const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+      // Split only where a sentence really ends (punctuation followed by a space), so
+      // addresses such as mail.campusmail.edu stay in one piece.
+      const sentences = text.split(/(?<=[.!?])\s+/);
       later(() => {
         for (const s of sentences) {
           if (!s.trim()) continue;
@@ -176,6 +180,114 @@ const VG = (() => {
       btn.focus();
     }
   }
+
+  // ---------- focus reader ----------
+  // With "Built-in voice" there is no screen reader running, so nothing would say where
+  // Tab has landed. Read the focused control the way a screen reader does: its name,
+  // its role and its state. With "My screen reader" or "Both" the participant's own
+  // screen reader already does this, so it is left to it. Only focus moved by the
+  // keyboard is read: when the app moves focus itself (a new request, a dialog), it has
+  // just made its own announcement, and reading the focus would cut that off.
+  let lastNavKeyAt = 0;
+  let lastCard = null;
+  const NAV_KEYS = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']);
+
+  const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+
+  function textOf(el) {
+    // All text inside, including text kept only for screen readers. Separate pieces from
+    // different elements with a space ("VoiceGuard" + "Computer" must not run together),
+    // and drop decorative symbols.
+    const pieces = [];
+    const walk = (n) => {
+      if (n.nodeType === 3) pieces.push(n.textContent);
+      else if (n.nodeType === 1 && n.getAttribute('aria-hidden') !== 'true') {
+        pieces.push(' '); n.childNodes.forEach(walk); pieces.push(' ');
+      }
+    };
+    walk(el);
+    return clean(pieces.join('').replace(/[🎤←⌂▮]/gu, ''));
+  }
+
+  function accessibleName(el) {
+    const label = el.getAttribute('aria-label');
+    if (label) return clean(label);
+    const by = el.getAttribute('aria-labelledby');
+    if (by) {
+      const t = by.split(/\s+/).map((id) => document.getElementById(id)).filter(Boolean).map(textOf).join(' ');
+      if (t) return t;
+    }
+    if (el.labels && el.labels.length) {
+      const t = clean(Array.from(el.labels).map((l) => Array.from(l.childNodes)
+        .filter((n) => n.nodeType === 3 || (n.nodeType === 1 && n !== el && !n.contains(el))).map((n) => n.textContent).join(' ')).join(' '));
+      if (t) return t;
+    }
+    if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return clean(el.placeholder || el.title || el.name || '');
+    return textOf(el) || clean(el.title || '');
+  }
+
+  function describe(el) {
+    const tag = el.tagName;
+    const type = (el.getAttribute('type') || '').toLowerCase();
+    const role = el.getAttribute('role');
+    const name = accessibleName(el);
+    const parts = [name];
+    if (tag === 'BUTTON' || role === 'button') parts.push('button');
+    else if (tag === 'A') parts.push('link');
+    else if (tag === 'SELECT') parts.push('combo box', el.selectedOptions[0] ? el.selectedOptions[0].text : '');
+    else if (tag === 'INPUT' && type === 'checkbox') parts.push('check box', el.checked ? 'checked' : 'not checked');
+    else if (tag === 'INPUT' && type === 'radio') parts.push('radio button', el.checked ? 'checked' : 'not checked');
+    else if (tag === 'INPUT' && type === 'range') parts.push('slider', el.value);
+    else if (tag === 'INPUT' && type === 'password') parts.push('password edit', el.value ? 'protected text entered' : 'blank');
+    else if (tag === 'INPUT' || tag === 'TEXTAREA' || role === 'textbox') {
+      parts.push('edit');
+      const v = el.value !== undefined ? el.value : textOf(el);
+      parts.push(v ? v : 'blank');
+      if (el.getAttribute('aria-readonly') === 'true' || el.readOnly) parts.push('read only');
+    } else if (/^H[1-6]$/.test(tag)) parts.push(`heading level ${tag[1]}`);
+    if (el.disabled || el.getAttribute('aria-disabled') === 'true') parts.push('unavailable');
+    if (el.getAttribute('aria-pressed')) parts.push(el.getAttribute('aria-pressed') === 'true' ? 'pressed' : 'not pressed');
+    if (el.getAttribute('aria-expanded')) parts.push(el.getAttribute('aria-expanded') === 'true' ? 'expanded' : 'collapsed');
+    return parts.filter(Boolean).join(', ') + '.';
+  }
+
+  // Entering a sign-in request from outside it: say which request this is first, so
+  // "Approve, button" is never heard without knowing what it would approve.
+  function cardContext(el) {
+    const card = el.closest && el.closest('article.push, [data-card]');
+    if (card === lastCard) return '';
+    lastCard = card;
+    if (!card) return '';
+    const heading = card.querySelector('h2, h3');
+    const code = card.querySelector('.code-word');
+    const bits = [heading ? textOf(heading) : ''];
+    if (code) bits.push(`code word ${textOf(code)}`);
+    if (card.querySelector('[data-act="approve"][aria-disabled="true"]')) bits.push('Approve is locked');
+    return bits.filter(Boolean).join(', ') + '. ';
+  }
+
+  function focusSpeechOn() {
+    return voiceMode() === 'tts' && 'speechSynthesis' in window;
+  }
+
+  document.addEventListener('keydown', (e) => { if (NAV_KEYS.has(e.key)) lastNavKeyAt = Date.now(); }, true);
+
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (!el || !el.tagName || !focusSpeechOn()) return;
+    if (Date.now() - lastNavKeyAt > 600) { lastCard = el.closest ? el.closest('article.push, [data-card]') : null; return; }
+    // Controls that make their own announcement on focus (look-alike link checks).
+    if (el.hasAttribute('data-speaks-on-focus')) { lastCard = null; return; }
+    speak(cardContext(el) + describe(el), { record: false });
+  });
+
+  // Space on a check box changes it without moving focus: say the new state.
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!focusSpeechOn() || !el || el.tagName !== 'INPUT') return;
+    const type = (el.getAttribute('type') || '').toLowerCase();
+    if (type === 'checkbox' || type === 'radio') speak(el.checked ? 'Checked.' : 'Not checked.', { record: false });
+  });
 
   document.addEventListener('DOMContentLoaded', () => { mountVoiceControls(); connect(); });
 
