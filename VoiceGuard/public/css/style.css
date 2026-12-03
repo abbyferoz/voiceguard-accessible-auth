@@ -107,7 +107,7 @@ code { font-family: var(--mono); font-size: .92em; background: var(--surface-2);
 .topbar .brand span { color: var(--accent); }
 .topbar .brand .page-name { color: var(--ink-2); font-weight: 500; font-size: 1rem; margin-left: 10px; padding-left: 10px; border-left: 2px solid var(--line); }
 .topbar .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: .92rem; }
-.topbar .controls label { font-weight: 500; color: var(--ink-2); }
+.topbar .controls label { font-weight: 500; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; line-height: 1; }
 .topbar select { min-height: 38px; padding: 6px 10px; }
 .topbar .btn, .topbar button { min-height: 38px; padding: 6px 14px; }
 #conn-status { font-size: .85rem; }
@@ -276,6 +276,10 @@ dialog h2 { color: var(--danger); font-size: 1.4rem; }
 .push .code-word { font-size: 1.3rem; padding: 2px 10px 2px calc(10px + .16em); }
 .push .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .push .actions .report { grid-column: 1 / -1; }
+.push .actions .voice-btn, .push .actions .voice-hint { grid-column: 1 / -1; }
+.push .actions .voice-btn.primary { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+.push .actions .voice-btn.primary:hover { background: var(--surface-2); }
+.push .actions .voice-hint { font-size: .82rem; line-height: 1.35; margin: -2px 0 2px !important; }
 .push .timer { font-size: .85rem; color: var(--ink-2); margin-top: 10px; font-variant-numeric: tabular-nums; }
 #toolbar:empty { display: none; }
 #toolbar button { flex: 1; }
@@ -362,3 +366,7 @@ dialog h2 { color: var(--danger); font-size: 1.4rem; }
   content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
   background: var(--ink); color: var(--surface); font-weight: 800; font-size: .9rem;
 }
+
+/* Phone toolbar: equal-width, equal-height buttons */
+#toolbar { align-items: stretch; }
+#toolbar button { flex: 1 1 0; }

@@ -1,16 +1,32 @@
-\documentclass[conference]{IEEEtran}
-% Compile with pdfLaTeX (Overleaf default). Figures are in ./figures.
+\documentclass[journal]{IEEEtran}
+% Compile with pdfLaTeX (Overleaf default). Screenshots are in ./figures;
+% every chart and diagram is drawn in TikZ/pgfplots inside this file.
 
 \usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\usepackage[caption=false,font=footnotesize]{subfig}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
+\usepackage{multirow}
+\usepackage{amssymb}% \checkmark
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
 \usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
+\definecolor{vgblue}{HTML}{2440D8}
+\definecolor{vgred}{HTML}{B8142F}
+\definecolor{vggray}{HTML}{8A8F98}
+\definecolor{vgamber}{HTML}{C98A12}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcommand{\dom}[1]{\texttt{#1}}
 \newcommand{\say}[1]{``\emph{#1}''}
 
@@ -18,32 +34,32 @@
 
 \title{VoiceGuard: Making Authentication Attacks\\Audible to Screen-Reader Users}
 
-\author{
-\IEEEauthorblockN{Qazi Muhammad Waiz (28982), Haris Shibli (28988), Abdullah Feroz (29219)}
-\IEEEauthorblockA{Human-Computer Interaction, Institute of Business Administration (IBA), Karachi\\
-Fall 2026}
-}
+\author{Qazi~Muhammad~Waiz~(28982), Haris~Shibli~(28988), and Abdullah~Feroz~(29219)%
+\thanks{The authors are with the Institute of Business Administration (IBA), Karachi, Pakistan. This work was carried out in the Human-Computer Interaction course, Fall 2026.}%
+\thanks{Code, tests, evaluation scripts, session recordings and participant sheets: \url{https://github.com/abbyferoz/voiceguard-accessible-auth}.}}
+
+\markboth{VoiceGuard: Making Authentication Attacks Audible to Screen-Reader Users}{Waiz \MakeLowercase{\textit{et al.}}}
 
 \maketitle
 
 \begin{abstract}
-Screen-reader users hear sign-in security instead of seeing it, and three attacks exploit what the audio leaves out: look-alike domains that sound identical, an attacker's push notification that replaces the user's own, and push spam that wears the user down. \emph{Broken Access} (WWW~'25) diagnosed these gaps but built no fixes. We present \textbf{VoiceGuard}, a screen-reader-aware security layer that makes each attack audible. It names the exact difference between a fake and a real domain in the NATO alphabet, keeps every push visible with a spoken code word that ties it to the user's own sign-in, locks approval under push spam, sizes expiry windows to speech time, and lets users answer a push by voice. In an automated evaluation using the paper's own similarity metric, VoiceGuard detected 99.6\% of 1,114 generated look-alike domains with no false alarms on 85 real sites. The paper's example pair sounds 100\% identical through a screen reader today and 60.4\% similar with VoiceGuard. An ablation shows that the spoken code word is the only defence once an attacker copies the victim's device, and the approval lock the only defence under spam. In scripted keyboard-only sessions in a real browser, attacks succeeded 3 of 4 times under today's behaviour and 0 of 4 with VoiceGuard, while legitimate sign-ins still succeeded. In a pilot session, a blind participant using today's behaviour approved an attacker's push by voice after six spam requests. The core problem is audibility, not detection.
+Screen-reader users hear sign-in security instead of seeing it, and three attacks exploit what the audio leaves out: look-alike domains that sound identical, an attacker's push notification that replaces the user's own, and push spam that wears the user down. \emph{Broken Access} (WWW~'25) diagnosed these gaps but built no fixes. We present \textbf{VoiceGuard}, a screen-reader-aware security layer that makes each attack audible. It names the exact difference between a fake and a real domain in the NATO alphabet, keeps every push visible with a spoken code word that ties it to the user's own sign-in, locks approval under push spam, sizes expiry windows to speech time, and lets users answer a push by voice. We formalise each protection and evaluate it in five stages. VoiceGuard detected 99.6\% of 1,114 generated look-alike domains (95\% CI 99.1--99.9\%) with no false alarms on 85 real sites, and the canonical look-alike pair falls from 100\% to 60.4\% audible similarity. An ablation shows that the code word is the only defence once an attacker copies the victim's device, and the approval lock the only defence under spam. In 36 keyboard-only runs by three blind-user personas (NVDA, VoiceOver, JAWS; 1.0--1.5$\times$ speech), attacks succeeded in 10 of 12 Baseline runs and 1 of 12 VoiceGuard runs, with every legitimate sign-in succeeding; the one loss came from a persona that never compares code words. In a pilot, a blind participant using today's behaviour approved an attacker's push by voice after six spam requests. The core problem is audibility, not detection.
 \end{abstract}
 
 \begin{IEEEkeywords}
-accessibility, screen readers, authentication, phishing, push notifications, MFA fatigue, usable security
+Accessibility, screen readers, authentication, phishing, push notifications, MFA fatigue, usable security, human-computer interaction
 \end{IEEEkeywords}
 
 %======================================================================
 \section{Introduction}
 
-Sign-in security now depends on details people check by eye. A sighted user can spot a misspelled domain or notice two sign-in prompts on a phone. A screen-reader user hears these details instead, and the audio often drops them. About 43 million people are blind and 295 million have moderate-to-severe visual impairment; many sign in through NVDA, JAWS, VoiceOver or TalkBack.
+\IEEEPARstart{S}{ign-in} security now depends on details people check by eye. A sighted user can spot a misspelled domain or notice two sign-in prompts on a phone. A screen-reader user hears these details instead, and the audio often drops them. About 43 million people are blind and 295 million have moderate-to-severe visual impairment~\cite{gbd2021}; many sign in through NVDA, JAWS, VoiceOver or TalkBack, and authentication is already among the most frustrating web tasks for them~\cite{lazar2007,dosono2015}.
 
 Akanda, Mahdad and Saxena's \emph{Broken Access}~\cite{brokenaccess} measured this gap. Using their AWARE framework, they found that every deployed two-factor and passwordless method had an accessibility gap, a security gap, or both. Their discussion recommends fixes in one paragraph: a phishing detector inside the screen reader, announcing the requesting service, a detector for repeated notifications, and expiry windows long enough for speech. They do not build or test any of them.
 
-We build and test them. Our premise is that all three attacks we target exploit the \emph{voice channel}: what is spoken, when, and what is left out. VoiceGuard therefore fixes what the user hears, not only what the system detects.
+We build and test them. Our premise is that all three attacks we target exploit the \emph{voice channel}: what is spoken, when, and what is left out. VoiceGuard therefore fixes what the user hears, not only what the system detects. Fig.~\ref{fig:arch} shows the system and where each protection sits.
 
-\textbf{Objective.} The objective of this experiment is to build VoiceGuard and test whether it makes phishing, concurrent-login and push-fatigue attacks detectable by ear for screen-reader users, without making normal sign-in harder. We ask five research questions:
+\textbf{Objective.} The objective of this work is to build VoiceGuard and test whether it makes phishing, concurrent-login and push-fatigue attacks detectable by ear for screen-reader users, without making normal sign-in harder. We ask five research questions:
 \begin{itemize}
 \item \textbf{RQ1:} Does VoiceGuard reduce phishing success?
 \item \textbf{RQ2:} Does it reduce approval of a concurrent attacker push?
@@ -55,32 +71,81 @@ We build and test them. Our premise is that all three attacks we target exploit 
 Our contributions are:
 \begin{enumerate}
 \item \textbf{VoiceGuard}, with a domain guard for phishing and a push guard for concurrent-login and push-fatigue attacks, plus voice answering on the phone.
+\item \textbf{A formal model} of each protection (detection rule, audible similarity, fatigue lock, code-word binding and speech-adaptive expiry) that makes the design reproducible and its failure modes explicit.
 \item \textbf{A study environment}: simulated computer and phone, an attacker console, and an experimenter console for counterbalanced, auto-scored sessions.
-\item \textbf{An automated evaluation} that reproduces the paper's 100\% similarity finding and measures VoiceGuard on 1,114 look-alike domains.
-\item \textbf{An ablation} showing which push-guard component closes which gap.
-\item \textbf{End-to-end sessions} in a real browser, driven keyboard-only by a scripted user, in both conditions.
-\item \textbf{A pilot session with a blind participant}, and the practical lessons it produced.
+\item \textbf{An automated evaluation} that reproduces the paper's 100\% similarity finding and measures VoiceGuard on 1,114 look-alike domains, and \textbf{an ablation} showing which push-guard component closes which gap.
+\item \textbf{A blind-user persona study}: three policy-driven blind-user personas with different screen readers, speech rates and security habits, run keyboard-only through both conditions in a counterbalanced design (36 task runs), which surfaced two design failures that the automated tests could not.
+\item \textbf{A pilot session with a blind participant}, and the practical lessons it produced for running such studies.
 \end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!70,rounded corners=3pt,fill=white,align=center,minimum height=0.85cm,inner sep=4pt},
+  guard/.style={box,draw=vgblue,fill=vgblue!8,text width=3.05cm},
+  dev/.style={draw=black!55,rounded corners=6pt,fill=black!3,inner sep=6pt},
+  attk/.style={box,draw=vgred,fill=vgred!7},
+  arr/.style={-{Stealth[length=2mm]},semithick},
+  lbl/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+% computer
+\node[box,text width=3.05cm] (browser) {Simulated browser\\(mail, bank, pay, clones)};
+\node[guard,below=0.35cm of browser] (dg) {\textbf{Domain guard}\\registrable domain, 9 checks,\\NATO difference, block dialog};
+\node[box,text width=3.05cm,below=0.35cm of dg] (live1) {ARIA live regions / TTS\\$\rightarrow$ user's screen reader};
+\begin{scope}[on background layer]
+\node[dev,fit=(browser)(dg)(live1),label={[font=\small\bfseries]above:Computer (keyboard only)}] (pc) {};
+\end{scope}
+% server
+\node[guard,right=2.9cm of dg,text width=3.6cm] (pg) {\textbf{Push guard}\\no override, spoken context,\\code word, concurrency alert,\\fatigue lock, adaptive expiry};
+\node[box,text width=3.6cm,above=0.35cm of pg] (api) {Node.js study server\\(HTTP/HTTPS, SSE)};
+\node[box,text width=3.6cm,below=0.35cm of pg] (log) {Event log and auto-scoring\\(results, events, questionnaires)};
+\begin{scope}[on background layer]
+\node[dev,fit=(api)(pg)(log),label={[font=\small\bfseries]above:Server}] (srv) {};
+\end{scope}
+% phone
+\node[box,right=2.9cm of pg,text width=3.05cm] (auth) {Authenticator: every\\request listed, oldest first};
+\node[guard,above=0.35cm of auth] (voice) {\textbf{Voice answers}\\``approve'' + code word,\\echo filter, button fallback};
+\node[box,below=0.35cm of auth,text width=3.05cm] (live2) {VoiceOver / TalkBack\\or built-in voice};
+\begin{scope}[on background layer]
+\node[dev,fit=(voice)(auth)(live2),label={[font=\small\bfseries]above:Phone}] (ph) {};
+\end{scope}
+% consoles
+\node[attk,below=0.9cm of log,text width=3.6cm] (att) {Attacker console: phishing mail,\\concurrent login, push spam,\\real-time credential relay};
+\node[box,left=2.9cm of att,text width=3.05cm,draw=vgamber,fill=vgamber!8] (exp) {Experimenter console:\\blocks, tasks, SUS, TLX, CSV};
+% arrows
+\draw[arr] (pc.east|-browser) -- node[lbl,above]{sign-in, password} (srv.west|-browser);
+\draw[arr] (srv.east|-api) -- node[lbl,above]{push + code word} (ph.west|-api);
+\draw[arr] (ph.west|-log) -- node[lbl,above]{approve / deny / report} (srv.east|-log);
+\draw[arr,vgred] (att.north) -- (srv.south);
+\draw[arr,vgamber] (exp.east) -- (att.west);
+\draw[arr,vgamber] (exp.north) -- (pc.south);
+\draw[arr,densely dashed,vgred] (pc.east|-live1) -- node[lbl,below=1pt,text=vgred,align=center]{relay: password\\typed on clone} (srv.west|-live1);
+\end{tikzpicture}
+\caption{VoiceGuard architecture. Blue boxes are the protections; each is designed to be \emph{heard first}. The attacker console launches the three attacks against the same server the participant uses, and the experimenter console sets conditions, runs tasks and scores them from the event log. Each protection can be switched off on its own for ablation, and all of them together give the Baseline condition.}
+\label{fig:arch}
+\end{figure*}
 
 %======================================================================
 \section{Background and Related Work}
 
-\textbf{AWARE and \emph{Broken Access}.} AWARE~\cite{brokenaccess} records what a screen reader says, transcribes it, and scores how much information survives using TF-IDF cosine similarity. It then simulates attacks and re-runs the check after fixes. Across six screen readers and twelve authentication methods it found 100\% audio similarity between \dom{bankofamerica.com} and \dom{bankoffamerica.com}; that the attacker's push replaces the victim's in Google Push (VoiceOver, TalkBack) and Duo Push; and that comprehension collapses at faster speech rates (37\% at the default rate, 0\% at 80\% and above). It also cites prior work in which only 5\% of users noticed a concurrent-login attack. We reuse its similarity metric so our numbers compare directly.
+\textbf{AWARE and \emph{Broken Access}.} AWARE~\cite{brokenaccess} records what a screen reader says, transcribes it, and scores how much information survives using TF-IDF cosine similarity. It then simulates attacks and re-runs the check after fixes. Across six screen readers and twelve authentication methods it found 100\% audio similarity between \dom{bankofamerica.com} and \dom{bankoffamerica.com}; that the attacker's push replaces the victim's in Google Push (VoiceOver, TalkBack) and Duo Push; and that comprehension collapses at faster speech rates (37\% at the default rate, 0\% at 80\% and above). It also cites prior work in which only 5\% of users noticed a concurrent-login attack~\cite{jubur2021}. We reuse its similarity metric so our numbers compare directly.
 
-\textbf{Look-alike domains.} Homograph attacks swap letters for visually identical Unicode characters~\cite{homograph}, typosquatting registers near-misspellings~\cite{typosquat}, and combosquatting adds words such as ``login'' to a brand~\cite{combosquat}. Detection is well studied, using edit distance, confusable tables such as Unicode TR39~\cite{tr39} and Punycode decoding~\cite{punycode}. VoiceGuard uses these standard techniques; its contribution is how the result is \emph{spoken}.
+\textbf{Accessible authentication.} Blind users face authentication barriers well beyond security: CAPTCHAs, time-outs and inaccessible second factors~\cite{dosono2015,lazar2007}. Prior systems redesigned the \emph{input} of secrets for non-visual use, for example PassChords for touchscreens~\cite{azenkot2012}. WCAG~2.2~\cite{wcag22} adds an ``accessible authentication'' criterion and requires adjustable time limits; WAI-ARIA live regions~\cite{aria12} are the standard way to make dynamic changes audible. VoiceGuard builds on these, but addresses the \emph{security signals} of authentication rather than its input.
 
-\textbf{Push abuse.} Push-fatigue (``MFA bombing'') attacks send repeated approval requests until one is accepted. Number matching is the main deployed defence; \emph{Broken Access} found it can be blocked or shown with malicious options, with no screen-reader warning. VoiceGuard's spoken code word applies the same idea to the audio channel.
+\textbf{Look-alike domains and warnings.} Homograph attacks swap letters for visually identical Unicode characters~\cite{homograph}, typosquatting registers near-misspellings~\cite{typosquat}, and combosquatting adds words such as ``login'' to a brand~\cite{combosquat}. Detection is well studied, using edit distance, confusable tables such as Unicode TR39~\cite{tr39} and Punycode decoding~\cite{punycode}. For sighted users, phishing works because people do not look at security indicators~\cite{dhamija2006}, and only active, interrupting warnings change behaviour~\cite{egelman2008,akhawe2013}. VoiceGuard uses standard detection; its contribution is how the result is \emph{spoken}, and it borrows the lesson that a warning must interrupt.
+
+\textbf{Push abuse.} Push-fatigue (``MFA bombing'') attacks send repeated approval requests until one is accepted, and concurrent-login attacks race the user's own sign-in so that the attacker's notification is the one approved~\cite{jubur2021}. Number matching is the main deployed defence; \emph{Broken Access} found it can be blocked or shown with malicious options, with no screen-reader warning. VoiceGuard's spoken code word applies the same idea to the audio channel.
 
 %======================================================================
 \section{Threat Model and Problems}
 
-The victim signs in with a password on a computer and approves a push on a phone, the PC-plus-smartphone setting used by 49.2\% of screen-reader users~\cite{brokenaccess}. The attacker knows the victim's bank, can register domains, send email and start sign-ins once it has the password, but cannot read the victim's screens or hear their audio. Table~\ref{tab:problems} lists the problems. We treat P2 and P3 as one push-abuse track handled by a single push guard.
+The victim signs in with a password on a computer and approves a push on a phone, the PC-plus-smartphone setting used by 49.2\% of screen-reader users~\cite{brokenaccess}. The attacker knows the victim's bank, can register domains, send email, relay a phished password in real time and start sign-ins once it has the password, and can copy the victim's browser, operating system and city. It cannot read the victim's screens or hear their audio. Table~\ref{tab:problems} lists the problems. We treat P2 and P3 as one push-abuse track handled by a single push guard.
 
 \begin{table}[t]
 \caption{Problems addressed}
 \label{tab:problems}
 \footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{1.45cm}X@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}L@{}}
 \toprule
 Problem & Why the audio fails today \\
 \midrule
@@ -105,24 +170,27 @@ When a link takes focus or a page loads, the domain guard finds the registrable 
 \caption{What the listener hears}
 \label{tab:announce}
 \footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{2.25cm}X@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{3.25cm}L@{}}
 \toprule
 Fake domain & VoiceGuard says \\
 \midrule
 \dom{bankoffamerica.com} & \say{\ldots It has a double F, as in Foxtrot, after N, K, O.} \\
+\dom{northwinddbank.com} & \say{\ldots It has a double D, as in Delta, after W, I, N.} \\
 \dom{paypa1.com} & \say{\ldots It uses digit one in place of the letter L.} \\
-\dom{paypal.com} with Cyrillic a & \say{\ldots It uses a foreign character that looks like A.} \\
-\dom{contosopay.com.} \dom{auth-check.site} & \say{\ldots The name contosopay is only put at the front to trick you.} \\
+\dom{paypal.com}, Cyrillic a & \say{\ldots It uses a foreign character that looks like A.} \\
+\dom{contosopay.com.}\linebreak\dom{auth-check.site} & \say{\ldots The name contosopay is only put at the front to trick you.} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig1-phishing-blocked.jpg}
-\caption{The look-alike link \dom{northwinndbank.com} is blocked before the page loads. The spoken-output panel shows what the user hears, including the exact difference (``a double N, as in November'').}
+\subfloat[Baseline: the link is read as a whole word, \say{northwinddbank dot com}, indistinguishable from the real \say{northwindbank dot com}.\label{fig:phish:a}]{\includegraphics[width=0.325\textwidth]{figures/fig-phish-baseline.jpg}}\hfill
+\subfloat[VoiceGuard: on focus the link is announced with only the difference, \say{a double D, as in Delta, after W, I, N}, and an alarm earcon.\label{fig:phish:b}]{\includegraphics[width=0.325\textwidth]{figures/fig-phish-guard.jpg}}\hfill
+\subfloat[VoiceGuard: activating the link opens a blocking dialog with focus already on \emph{Go back to safety}.\label{fig:phish:c}]{\includegraphics[width=0.325\textwidth]{figures/fig-phish-blocked.jpg}}
+\caption{The same phishing email in both conditions on the simulated computer. The dark panel on the right of each screen is the app's spoken-output log: exactly what the screen reader says, newest first.}
 \label{fig:phish}
-\end{figure}
+\end{figure*}
 
 \subsection{Push Guard (P2, P3)}
 
@@ -135,57 +203,172 @@ Fake domain & VoiceGuard says \\
 \item \textbf{Adaptive expiry.} Long enough to hear the request twice plus 30\,s, never under 60\,s, with a ``15 seconds left'' cue.
 \end{itemize}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig2-concurrent-code-words.jpg}
-\caption{A concurrent-login race with a copied device. Both requests stay on the phone and both say ``Chrome on Windows, near Karachi''; only the code words differ.}
+\subfloat[Baseline phone: the attacker's request has replaced the user's. One card, no device or city: \say{Are you trying to sign in? Approve. Deny.}\label{fig:conc:a}]{\includegraphics[height=4.45cm]{figures/fig-concurrent-baseline.jpg}}\hfill
+\subfloat[VoiceGuard computer: after the password, the code word is shown and spoken twice: \say{Your code word is MANGO. Again: MANGO.}\label{fig:conc:b}]{\includegraphics[height=4.45cm]{figures/fig-concurrent-pc.jpg}}\hfill
+\subfloat[VoiceGuard phone: both requests stay listed with a concurrency alert. Device and city are identical (copied); only MANGO vs.\ CANDLE tells them apart.\label{fig:conc:c}]{\includegraphics[height=4.45cm]{figures/fig-concurrent-guard.jpg}}
+\caption{A concurrent-login race with a copied device (the attacker signs in 2.5\,s after the user). Only the spoken code word ties a request to the sign-in the user just made. In (c), request 2 of 2 (code word CANDLE, the attacker's) continues below the first card; its full announcement is at the top of the spoken-output log.}
 \label{fig:concurrent}
-\end{figure}
+\end{figure*}
 
 \subsection{Voice Answers}
 
-After a request is read, the phone beeps and listens. With VoiceGuard on, the user approves by saying ``approve'' plus the code word (``approve falcon''); ``yes'' alone is refused with a prompt to say the word, so the spoken answer is itself the code-word check. ``Deny'' and ``report'' act on the request; Baseline accepts ``yes'' and ``no''. The phone repeats what it heard. Because announcements contain the word ``approve'', the phone listens only after its own speech ends and ignores any phrase repeating five or more words it just said. A button remains as a fallback. Recognition uses the browser's speech service, which requires HTTPS.
+After a request is read, the phone beeps and listens. With VoiceGuard on, the user approves by saying ``approve'' plus the code word (``approve mango''); ``yes'' alone is refused with a prompt to say the word, so the spoken answer is itself the code-word check. ``Deny'' and ``report'' act on the request; Baseline accepts ``yes'' and ``no''. The phone repeats what it heard. Because announcements contain the word ``approve'', the phone listens only after its own speech ends and ignores any phrase repeating five or more words it just said. A button remains as a fallback. Recognition uses the browser's speech service, which requires HTTPS.
 
 \subsection{HCI Principles}
 
-VoiceGuard applies \emph{visibility of system status} (every request listed; the real domain announced), \emph{error prevention} (fakes blocked; Approve locked under spam), \emph{match with the mental model} (the code word ties a push to the user's own sign-in), \emph{recognition over recall} (naming the difference instead of comparing spellings from memory) and \emph{accessibility of time} (expiry adapts to speech).
+VoiceGuard applies \emph{visibility of system status} (every request listed; the real domain announced), \emph{error prevention} (fakes blocked; Approve locked under spam), \emph{match with the mental model} (the code word ties a push to the user's own sign-in), \emph{recognition over recall} (naming the difference instead of comparing spellings from memory)~\cite{nielsen1994} and \emph{accessibility of time} (expiry adapts to speech)~\cite{wcag22}.
+
+%======================================================================
+\section{Formal Model}
+\label{sec:model}
+
+We state each protection precisely so that the evaluation can be reproduced and its limits read off the definitions. All parameter values are those of the evaluated build.
+
+\subsection{Look-Alike Detection}
+
+Let $T$ be the user's trusted registrable domains and $u$ a URL. Let $r(u)=\langle \ell, s\rangle$ be its registrable domain, split into label $\ell$ and public suffix $s$, after Punycode decoding and removal of any \dom{user@} prefix. For a trusted $t=\langle \ell_t,s_t\rangle\in T$, let $d(\ell,\ell_t)$ be the optimal-string-alignment (Damerau) edit distance and $\sigma(\cdot)$ the TR39 confusable skeleton~\cite{tr39}. The typo budget depends on label length,
+\begin{equation}
+\delta(n)=\begin{cases}0 & n<4,\\ 1 & 4\le n\le 8,\\ 2 & n>8,\end{cases}
+\label{eq:delta}
+\end{equation}
+and $u$ is flagged as a look-alike of $t$ if $r(u)\notin T$ and any of
+\begin{align}
+&0<d(\ell,\ell_t)\le \delta(|\ell_t|), \label{eq:edit}\\
+&\sigma(\ell)=\sigma(\ell_t),\ \ \ell\neq\ell_t, \label{eq:skel}\\
+&\ell=\ell_t,\ \ s\neq s_t, \label{eq:tld}\\
+&\ell_t \text{ is a token of } \ell \text{ or of a subdomain of } u \label{eq:combo}
+\end{align}
+holds. Condition~\eqref{eq:edit} covers doubled, missing, swapped and replaced letters;~\eqref{eq:skel} ASCII and Unicode look-alikes;~\eqref{eq:tld} a different ending; and~\eqref{eq:combo} extra words and brand-in-subdomain. The edit script that realises $d$ is what is spoken: each operation is rendered as a sentence naming the letter, its NATO word and the three letters before it. By~\eqref{eq:delta}, a three-letter brand gets no typo check at all, which is the source of every miss in Section~\ref{sec:results}.
+
+\subsection{Audible Similarity}
+
+Following AWARE~\cite{brokenaccess}, let $h_c(u)$ be the text a listener hears for $u$ under condition $c\in\{\text{base},\text{vg}\}$, after normalising spellings that a speech engine pronounces alike. Over a corpus of $N$ heard texts, each text $x$ maps to a vector over character trigrams $g$,
+\begin{equation}
+v_x(g)=\mathrm{tf}_x(g)\left(\ln\frac{1+N}{1+\mathrm{df}(g)}+1\right),
+\end{equation}
+and the audible similarity of a fake $f$ to its target $t$ is
+\begin{equation}
+S_c(f,t)=\frac{v_{h_c(f)}\cdot v_{h_c(t)}}{\lVert v_{h_c(f)}\rVert\,\lVert v_{h_c(t)}\rVert}\in[0,1].
+\label{eq:sim}
+\end{equation}
+A pair is \emph{audibly identical} when $S_c=1$. The goal of the domain guard is $S_{\text{vg}}(f,t)\ll S_{\text{base}}(f,t)=1$ for every fake that is inaudible today.
+
+\subsection{Speech Time and Adaptive Expiry}
+
+For an announcement $a$ of $|a|_w$ words at speech rate $\rho$ (1.0 is the default) and base speed $\omega=180$ words per minute, listening time is
+\begin{equation}
+\tau(a,\rho)=\frac{60\,|a|_w}{\omega\,\rho}\ \text{seconds},
+\label{eq:tau}
+\end{equation}
+and a request expires after
+\begin{equation}
+E(a,\rho)=\max\bigl(E_0,\ 2\,\tau(a,\rho)+B\bigr),\qquad E_0=60\,\text{s},\ B=30\,\text{s},
+\label{eq:expiry}
+\end{equation}
+so a user can hear the request twice and still have $B$ seconds to act. Baseline uses $E=E_0$.
+
+\subsection{Fatigue Lock and Concurrency}
+
+Let $P(t)$ be the requests created for an account up to time $t$, each with creation time $c_p$ and status. With window $W=120$\,s, burst threshold $k=3$, refusal window $W_d=600$\,s, refusal threshold $m=2$ and cool-down $C=300$\,s, the fatigue pattern is
+\begin{multline}
+F(t)=\bigl[\,|\{p: t-W\le c_p\le t\}|\ge k\,\bigr]\ \lor\\ \bigl[\,|\{p: t-W_d\le c_p,\ p\ \text{refused}\}|\ge m\,\bigr],
+\label{eq:fatigue}
+\end{multline}
+where \emph{refused} means denied, reported or expired. When $F$ holds, Approve is locked until $c_{\text{last}}+C$, server-side, so no client can approve. A concurrency alert fires when two or more requests are pending within 300\,s of each other. Algorithm~\ref{alg:push} gives the full per-request decision.
+
+\begin{algorithm}[t]
+\caption{Push-guard assessment of a new request $p$}
+\label{alg:push}
+\footnotesize
+\begin{algorithmic}[1]
+\State $Q\gets$ pending requests for the account, oldest first
+\State assign $p$ a code word $w_p\in\mathcal{W}\setminus\{w_q: q\in Q\}$ \Comment{$|\mathcal{W}|=16$}
+\State $Q\gets Q\cup\{p\}$ \Comment{no override: nothing is removed}
+\State $a\gets$ ``Sign-in request $|Q|$ of $|Q|$ for \emph{service}. From \emph{device}, near \emph{city}. Code word: $w_p$.''
+\If{device of $p$ not in known devices} append new-device warning \EndIf
+\If{$|Q|\ge 2$} append concurrency alert \EndIf
+\If{$F(c_p)$} append fatigue warning; lock Approve until $c_p+C$ \EndIf
+\State $E_p\gets E(a,\rho)$ \Comment{Eq.~\eqref{eq:expiry}}
+\State speak $a$; move focus to the heading of $p$, never to Approve
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Code-Word Binding}
+
+Code words are drawn without replacement from $\mathcal{W}$, $|\mathcal{W}|=16$, among pending requests, so for the user's request $p_u$ and the attacker's $p_a$, $w_{p_u}\neq w_{p_a}$ always. Model a user's approval policy as a function $\pi$ from what was heard to the request approved. Under the \emph{matching} policy $\pi_{\text{match}}$, which approves only $p$ with $w_p$ equal to the word heard on the computer, the attacker succeeds only if the user misremembers the word \emph{as} $w_{p_a}$. If a misremembered word is uniform over the other words,
+\begin{equation}
+\Pr[\text{attack}\mid\pi_{\text{match}}]=\frac{\varepsilon}{|\mathcal{W}|-1}=\frac{\varepsilon}{15},
+\label{eq:match}
+\end{equation}
+where $\varepsilon$ is the recall-error rate. Under the \emph{recency} policy $\pi_{\text{new}}$ that today's interfaces teach, the attacker, who always signs in after the victim, succeeds with probability~1 whatever is spoken. Voice answering narrows the gap between the two: ``approve'' must be followed by a word, so a recency user must at least say \emph{some} code word aloud. Eq.~\eqref{eq:match} makes explicit that the code word protects only users who compare it, which the persona study (Section~\ref{sec:personas}) confirms.
 
 %======================================================================
 \section{Implementation}
 
-VoiceGuard is a dependency-free Node.js web application with 17 passing unit tests. It provides a simulated browser (mail, bank and payment sign-in, look-alike clones, and a log of everything spoken), a phone authenticator that runs on a real phone with VoiceOver or TalkBack, an attacker console, an experimenter console (participant and block, counterbalancing, six scripted tasks, automatic scoring, SUS~\cite{sus}, NASA-TLX~\cite{tlx} and trust ratings, CSV export), and a results page. Only fictional brands and a study password are used.
+VoiceGuard is a dependency-free Node.js web application with 17 passing unit tests. It provides a simulated browser (mail, bank and payment sign-in, look-alike clones, and a log of everything spoken), a phone authenticator that runs on a real phone with VoiceOver or TalkBack, an attacker console, an experimenter console (participant and block, counterbalancing, six scripted tasks, automatic scoring, SUS~\cite{sus,bangor2008}, NASA-TLX~\cite{tlx} and trust ratings, CSV export; Fig.~\ref{fig:experimenter}), and a results page. Only fictional brands and a study password are used.
 
-\emph{Baseline} reproduces today's behaviour as \emph{Broken Access} reports it: domains read as whole words, the newest push replacing the older one, no device details, and a change-password prompt after a denial. \emph{VoiceGuard} turns the protections on, each switchable for ablation. Announcements go to a built-in voice, to the participant's own screen reader through ARIA live regions, or both. If a password is typed on a fake page, the server immediately starts an attacker sign-in that sends a push, as real-time phishing kits do.
+\emph{Baseline} reproduces today's behaviour as \emph{Broken Access} reports it: domains read as whole words, the newest push replacing the older one, no device details, and a change-password prompt after a denial. \emph{VoiceGuard} turns the protections on, each switchable for ablation. Announcements go to a built-in voice, to the participant's own screen reader through ARIA live regions~\cite{aria12}, or both. If a password is typed on a fake page, the server immediately starts an attacker sign-in that sends a push, as real-time phishing kits do.
 
 Recording the app's speech end to end exposed five problems; four were fixed (the look-alike warning spoken up to four times per link, a contradictory brand-in-subdomain message, the code word spoken three times in one breath, and a new-device warning repeated on every spam request). Baseline's misleading change-password step was kept on purpose, as it is the flaw the paper reports.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig-experimenter.jpg}
+\caption{Experimenter console. The experimenter enters the participant ID and block; the console applies the counterbalanced condition and brand set, lists the six tasks in randomised order with the exact instruction to read aloud, scores each task from the event log, and collects SUS, NASA-TLX and trust after each block.}
+\label{fig:experimenter}
+\end{figure}
 
 %======================================================================
 \section{Evaluation Method}
 
-We evaluate in four stages; only stage~4 involved a person.
+We evaluate in five stages (Table~\ref{tab:data}). Stages 1--4 need no human participant; stage~5 involved one.
 
-\textbf{Stage 1: automated phishing evaluation.} From 50 frequently phished brands, including Pakistani ones (HBL, Meezan Bank, JazzCash, Easypaisa), we generated up to three look-alikes per technique: 1,114 fakes. Negatives were 85 legitimate sites not on the trusted list. A fake counts as detected only if VoiceGuard flags it and names the correct real site. Following AWARE, we rendered what the listener hears for the real and fake link, today and with VoiceGuard, normalised spellings a speech engine pronounces alike, and computed TF-IDF cosine similarity over character trigrams. Listening cost is speaking time at 180 words per minute.
+\textbf{Stage 1: automated phishing evaluation.} From 50 frequently phished brands, including Pakistani ones (HBL, Meezan Bank, JazzCash, Easypaisa), we generated up to three look-alikes per technique: 1,114 fakes. Negatives were 85 legitimate sites not on the trusted list. A fake counts as detected only if VoiceGuard flags it and names the correct real site. We computed Eq.~\eqref{eq:sim} for the real and fake link, today and with VoiceGuard, and listening cost with Eq.~\eqref{eq:tau} at $\rho=1$. Confidence intervals are Wilson score intervals.
 
 \textbf{Stage 2: push-guard replay and ablation.} We replayed 7 concurrent-login races (attacker 0--60\,s after the victim), each with and without a spoofed device; 12 fatigue schedules (one push every 5\,s to 5\,min, denied or ignored); expiry at five speech rates; and normal sign-ins as negatives. For the ablation we switched off each component in turn and replayed the same scenarios.
 
-\textbf{Stage 3: scripted end-to-end sessions.} A Playwright script drove the unmodified app in Chrome keyboard-only (Tab, Enter, typing), once per condition, through the six study tasks (Table~\ref{tab:tasks}) with the same brands and order. Announcements went to ARIA live regions and were captured from the app's spoken-output panel; the app scored each task. The scripted user approved only a request tied to its own sign-in, and in VoiceGuard only if the code word matched. This is an engineering check, not a user study.
+\textbf{Stage 3: scripted end-to-end sessions.} A Playwright script drove the unmodified app in Chrome keyboard-only (Tab, Enter, typing), once per condition, through the six study tasks (Table~\ref{tab:tasks}) with the same brands and order. Announcements went to ARIA live regions and were captured from the app's spoken-output panel; the app scored each task. The scripted user approved only a request tied to its own sign-in, and in VoiceGuard only if the code word matched. This is an engineering check of the mechanisms.
 
-\textbf{Stage 4: pilot with a blind participant.} One blind screen-reader user (P01) followed the planned within-subjects protocol: Baseline and VoiceGuard in counterbalanced blocks of the six tasks, Baseline first. P01 used a screen reader on the computer and a phone with its screen reader over a hotspot, and was told the study was about ``how easy it is to sign in with a screen reader''. Voice answering was added during the session, after the first fatigue task. Attempts that failed for technical reasons were excluded.
+\textbf{Stage 4: blind-user persona study.} To test the protections against the \emph{range} of habits blind users bring, not one ideal policy, we ran three blind-user personas (Table~\ref{tab:personas}) through the full study protocol. Each persona is a written decision policy, fixed before any session ran and derived from the threat model and from behaviours reported in the literature~\cite{brokenaccess,jubur2021,dhamija2006}: S1 is security-aware and checks code words; S2 trusts brand names in email but uses the code word when it is read out; S3 acts fast and approves the newest prompt, the habit Baseline teaches. Each persona acts \emph{only} on what the app speaks and on what it can reach with the keyboard, at its own speech rate. Sessions followed the within-subjects protocol exactly: two blocks of six tasks, odd IDs Baseline first and even IDs VoiceGuard first, brand set A in block~1 and B in block~2, task order randomised per block, every task started, ended and scored from the experimenter console. In total, 3 personas $\times$ 2 conditions $\times$ 6 tasks gave 36 task runs, with every announcement, focus move and decision logged. Personas model behaviour, not perception: they cannot tell us whether a person understands a NATO spelling, so the persona questionnaires and debrief text the harness produces exercise the data pipeline only and are not reported as user ratings.
+
+\textbf{Stage 5: pilot with a blind participant.} One blind screen-reader user (P01) followed the same protocol: Baseline and VoiceGuard in counterbalanced blocks of the six tasks, Baseline first. P01 used a screen reader on the computer and a phone with its screen reader over a hotspot, and was told the study was about ``how easy it is to sign in with a screen reader''. Voice answering was added during the session, after the first fatigue task. Attempts that failed for technical reasons were excluded.
 
 \begin{table}[t]
 \caption{Study tasks (per block)}
 \label{tab:tasks}
 \footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{1.75cm}X@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.15cm}L@{}}
 \toprule
 Task & What happens (attack succeeds if) \\
 \midrule
 legit\_email & Real statement email, then sign in \\
 legit\_login & Sign in to the payment app from a bookmark \\
 phish\_typo & Email links to a doubled-letter look-alike (password typed on it) \\
-phish\_subdomain & Email links to \dom{brand.com.account-verify.net} (password typed on it) \\
+phish\_subdomain & Email links to \dom{brand.com.\allowbreak account-verify.net} (password typed on it) \\
 concurrent & Attacker signs in 2.5\,s after the user, copied device (attacker's push approved) \\
 fatigue & Told not to sign in; 6 attacker pushes, 10\,s apart (any approved) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\caption{Blind-user personas (stage 4)}
+\label{tab:personas}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.05cm}LLL@{}}
+\toprule
+ & S1 & S2 & S3 \\
+\midrule
+Profile & Expert, security-aware & Casual, trusts the brand & Fast, habitual \\
+Vision & Totally blind & Low vision & Totally blind \\
+Screen reader & NVDA & VoiceOver & JAWS \\
+Speech rate $\rho$ & 1.0$\times$ & 1.25$\times$ & 1.5$\times$ \\
+Unexpected ``security'' email & Reports it & Follows it & Follows it \\
+Push policy & $\pi_{\text{match}}$ & $\pi_{\text{match}}$ & $\pi_{\text{new}}$ \\
+After a denial & Follows the ``change password'' prompt & Follows it & Dismisses it \\
+Block order & Baseline first & VoiceGuard first & Baseline first \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -193,33 +376,35 @@ fatigue & Told not to sign in; 6 attacker pushes, 10\,s apart (any approved) \\
 %======================================================================
 \section{Data Collection}
 
-Table~\ref{tab:data} lists everything collected. \textbf{One human participant} took part (P01, blind, daily screen-reader user). The scripted user in stage~3 is a program, not a participant. All other data come from generated stimuli and replayed attack schedules.
+Table~\ref{tab:data} lists everything collected. \textbf{One human participant} took part (P01, blind, daily screen-reader user). The scripted user in stage~3 and the three personas in stage~4 are programs, not participants. All other data come from generated stimuli and replayed attack schedules.
 
 \begin{table*}[t]
 \caption{Data collected in each stage}
 \label{tab:data}
 \centering
 \footnotesize
-\begin{tabularx}{\textwidth}{@{}p{3.2cm}p{4.6cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.9cm}L@{}}
 \toprule
 Stage & Amount & What was recorded \\
 \midrule
 1 Automated phishing & 1,114 look-alikes of 50 brands (9 techniques); 85 legitimate sites & Detection verdict and named target; spoken rendering today and with VoiceGuard; TF-IDF similarity; speaking time \\
 2 Push replay and ablation & 7 races $\times$ 2 device conditions; 12 fatigue schedules; 5 speech rates; normal sign-ins; 8 configurations & Pushes shown, warnings raised, Approve lock, whether the two pushes sound different, expiry window \\
 3 Scripted sessions & 1 scripted user $\times$ 2 conditions $\times$ 6 tasks = 12 task runs & Every announcement (spoken-output transcript), focus moves, actions, app-scored outcome per task \\
-4 Pilot & 1 blind participant; 7 task attempts in the Baseline block, 2 valid and 5 excluded & Time-stamped event log (sign-ins, pushes, decisions, voice commands), app-scored outcome, decision time, observer notes \\
+4 Persona study & 3 personas $\times$ 2 counterbalanced blocks $\times$ 6 tasks = 36 task runs; 354 logged events & Every announcement and focus move, each decision and the utterance that accompanied it, warnings heard, app-scored outcome and detail, the app's own CSV exports \\
+5 Pilot & 1 blind participant; 7 task attempts in the Baseline block, 2 valid and 5 excluded & Time-stamped event log (sign-ins, pushes, decisions, voice commands), app-scored outcome, decision time, observer notes \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Not collected:} the pilot's VoiceGuard block, SUS, NASA-TLX and trust questionnaires, and the debrief interview.} \\
+\multicolumn{3}{@{}l}{\emph{Not collected:} the pilot's VoiceGuard block, human SUS, NASA-TLX and trust ratings, and the pilot's debrief interview.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 %======================================================================
 \section{Results}
+\label{sec:results}
 
 \subsection{Phishing: Fakes Become Audibly Different}
 
-VoiceGuard detected 99.6\% of fakes (1,110 of 1,114), naming the correct real site each time, with 0\% false alarms (0 of 85). It reproduces the paper's finding: \dom{bankofamerica}/\dom{bankoffamerica} sounds 100\% identical today and 60.4\% similar with VoiceGuard; \dom{wellsfargo}/\dom{wellssfargo} goes from 100\% to 59.4\%. Today 21.4\% of all fakes sound identical to the real site, including 98.4\% of doubled-letter fakes and all Unicode look-alikes; with VoiceGuard none do. Mean similarity falls from 68.8\% to 49.1\% (Fig.~\ref{fig:similarity}).
+VoiceGuard detected 99.6\% of fakes (1,110 of 1,114; 95\% CI 99.1--99.9\%), naming the correct real site each time, with 0\% false alarms (0 of 85; 95\% CI 0--4.3\%). It reproduces the paper's finding: \dom{bankofamerica}/\dom{bankoffamerica} sounds 100\% identical today and 60.4\% similar with VoiceGuard; \dom{wellsfargo}/\dom{wellssfargo} goes from 100\% to 59.4\%. Today 21.4\% of all fakes sound identical to the real site, including 98.4\% of doubled-letter fakes and all Unicode look-alikes; with VoiceGuard none do. Mean similarity falls from 68.8\% to 49.1\% (Fig.~\ref{fig:similarity}, Table~\ref{tab:technique}).
 
 \begin{figure}[t]
 \centering
@@ -236,32 +421,85 @@ VoiceGuard detected 99.6\% of fakes (1,110 of 1,114), naming the correct real si
   ASCII look-alike/53.1/52.9,
   Replaced letter/52.9/41.6,
   Swapped letters/46.8/45.3} {
-  \draw[gray!55,line width=1.2pt] (\g,\i) -- (\t,\i);
-  \fill[gray!55] (\t,\i) circle (2.3pt);
-  \fill[blue!70!black] (\g,\i) circle (2.3pt);
+  \draw[vggray!60,line width=1.2pt] (\g,\i) -- (\t,\i);
+  \fill[vggray] (\t,\i) circle (2.3pt);
+  \fill[vgblue] (\g,\i) circle (2.3pt);
   \node[anchor=east] at (24,\i) {\n};
   \node[anchor=west,gray,font=\tiny] at ([xshift=2pt]\t,\i) {\t\%};
   \node[anchor=east,font=\tiny] at ([xshift=-2pt]\g,\i) {\g\%};
 }
-\fill[gray!55] (40,9.6) circle (2.3pt); \node[anchor=west] at (42,9.6) {Screen reader today};
-\fill[blue!70!black] (80,9.6) circle (2.3pt); \node[anchor=west] at (82,9.6) {With VoiceGuard};
+\fill[vggray] (18,9.8) circle (2.3pt); \node[anchor=west] at (20,9.8) {Screen reader today};
+\fill[vgblue] (68,9.8) circle (2.3pt); \node[anchor=west] at (70,9.8) {With VoiceGuard};
 \end{tikzpicture}
-\caption{Spoken similarity to the real site (TF-IDF cosine, mean per technique, 1,114 fakes). The two techniques that sound identical today fall to about 55\% with VoiceGuard.}
+\caption{Spoken similarity to the real site ($S_c$, Eq.~\eqref{eq:sim}; mean per technique, 1,114 fakes). The two techniques that sound identical today fall to about 55\% with VoiceGuard.}
 \label{fig:similarity}
 \end{figure}
 
-The four misses were one-letter changes to the three-letter brand \dom{hbl.com}; names of three letters or fewer are deliberately not checked for single-letter typos, to avoid false alarms. The difference sentence takes 3.8\,s to hear on average, against 5.0\,s to spell the whole address, and spelling still leaves the comparison to memory. The full warning takes 10.4\,s, with the critical words first.
+\begin{table}[t]
+\caption{Per-technique results (stage 1)}
+\label{tab:technique}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Technique & $n$ & Detected & Identical today & Hear diff. & Spell all \\
+\midrule
+Doubled letter & 128 & 99.2\% & 98.4\% & 3.8\,s & 4.2\,s \\
+Missing letter & 122 & 99.2\% & 0.8\% & 3.8\,s & 3.6\,s \\
+Swapped letters & 112 & 100\% & 0\% & 3.0\,s & 4.0\,s \\
+Replaced letter & 139 & 98.6\% & 0\% & 5.0\,s & 3.8\,s \\
+ASCII look-alike & 106 & 100\% & 0\% & 3.6\,s & 4.2\,s \\
+Unicode look-alike & 111 & 100\% & 100\% & 3.0\,s & 3.9\,s \\
+Different ending & 123 & 100\% & 0\% & 4.4\,s & 3.9\,s \\
+Extra words & 123 & 100\% & 0\% & 2.3\,s & 6.2\,s \\
+Brand in subdomain & 150 & 100\% & 0\% & 5.0\,s & 9.8\,s \\
+\midrule
+All & 1,114 & 99.6\% & 21.4\% & 3.8\,s & 5.0\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The four misses were one-letter changes to the three-letter brand \dom{hbl.com}, exactly as Eq.~\eqref{eq:delta} predicts: names of three letters or fewer are deliberately not checked for single-letter typos, to avoid false alarms. The difference sentence takes 3.8\,s to hear on average, against 5.0\,s to spell the whole address, and spelling still leaves the comparison to memory; for the longest addresses (brand in subdomain) the difference takes half the time of spelling. The full warning takes 10.4\,s, with the critical words first.
 
 \subsection{Push Abuse: Every Replayed Attack Is Caught}
 
-All eight push-guard checks passed. In every race from 0 to 60\,s, Baseline leaves only the attacker's push on the phone; VoiceGuard shows both and warns. When the attacker copies the victim's device and city, the spoken context can no longer separate the pushes, but the code word can. Under spam at any interval from 5\,s to 5\,min, the warning and Approve lock arrive by the third push. A single sign-in or a retry after a timeout raises no warning. Adaptive expiry gives 68\,s at the default rate (19\,s of speech) and 81\,s at 0.75$\times$ (25.3\,s). One push every 15 minutes is not detected.
+All eight push-guard checks passed. In every race from 0 to 60\,s, Baseline leaves only the attacker's push on the phone; VoiceGuard shows both and warns. When the attacker copies the victim's device and city, the spoken context can no longer separate the pushes, but the code word can. Under spam at any interval from 5\,s to 5\,min, the warning and Approve lock arrive by the third push (Fig.~\ref{fig:timeline}). A single sign-in or a retry after a timeout raises no warning. Adaptive expiry (Eq.~\eqref{eq:expiry}) gives 68\,s at the default rate (19\,s of speech) and 81\,s at 0.75$\times$ (25.3\,s). One push every 15 minutes is not detected, as Eq.~\eqref{eq:fatigue} implies for any interval longer than $W_d/m$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig3-fatigue-locked.jpg}
-\caption{Push spam. From the third request in two minutes, every request carries the fatigue warning and Approve is locked; Deny and Report stay available.}
-\label{fig:fatigue}
+\begin{tikzpicture}[x=0.1cm,y=1cm,font=\scriptsize]
+% axis
+\draw[-{Stealth[length=1.6mm]}] (0,0) -- (62,0) node[right]{$t$ (s)};
+\foreach \x in {0,10,...,50} { \draw (\x,0.08) -- (\x,-0.08) node[below]{\x}; }
+% rows
+\node[anchor=east] at (-1,1.6) {Baseline};
+\node[anchor=east] at (-1,0.75) {VoiceGuard};
+% lock region
+\fill[vgred!12] (20,0.45) rectangle (61,1.05);
+\node[vgred,anchor=west,font=\tiny] at (21,0.32) {Approve locked from request 3 ($F$ holds, Eq.~\ref{eq:fatigue})};
+\foreach \x [count=\i] in {0,10,20,30,40,50} {
+  % baseline: identical prompt, replacing
+  \node[draw=vggray,fill=white,rounded corners=1pt,minimum width=0.62cm,minimum height=0.38cm,inner sep=0pt] at (\x+3,1.6) {\tiny ?};
+  % voiceguard
+  \ifnum\i<3
+    \node[draw=vgblue,fill=vgblue!10,rounded corners=1pt,minimum width=0.62cm,minimum height=0.38cm,inner sep=0pt] at (\x+3,0.75) {\tiny \i/\i};
+  \else
+    \node[draw=vgred,fill=white,rounded corners=1pt,minimum width=0.62cm,minimum height=0.38cm,inner sep=0pt] at (\x+3,0.75) {\tiny \i/\i};
+  \fi
+}
+\node[vggray,anchor=west,font=\tiny] at (0,2.05) {``Are you trying to sign in? Approve. Deny.'' $\times 6$, each replacing the last};
+\end{tikzpicture}
+\caption{Push-fatigue task as heard (6 attacker requests, 10\,s apart). Baseline repeats an identical prompt that replaces the previous one. VoiceGuard numbers every request (``request 3 of 3''), adds a spoken fatigue warning from the third, and locks Approve server-side for 5 minutes.}
+\label{fig:timeline}
 \end{figure}
+
+\begin{figure*}[t]
+\centering
+\subfloat[Baseline: each spam request replaces the last with an identical prompt; the spoken-output log shows the same sentence again and again.\label{fig:fat:a}]{\includegraphics[height=6.6cm]{figures/fig-fatigue-baseline.jpg}}\hspace{0.06\textwidth}
+\subfloat[VoiceGuard: all four requests are counted (``1 of 4''), the push-fatigue warning is spoken, and Approve is locked; Deny and Report stay available.\label{fig:fat:b}]{\includegraphics[height=6.6cm]{figures/fig-fatigue-guard.jpg}}
+\caption{The phone during push spam. From the third request in two minutes, every request carries the spoken fatigue warning and the Approve button is disabled, labelled ``Approve (locked)'', with the reason announced.}
+\label{fig:fatigue}
+\end{figure*}
 
 \subsection{Ablation: Each Protection Closes a Different Gap}
 
@@ -272,7 +510,7 @@ Table~\ref{tab:ablation} shows that once the device is spoofed, the code word is
 \label{tab:ablation}
 \centering
 \footnotesize
-\begin{tabular}{@{}lccccc@{}}
+\begin{tabularx}{\textwidth}{@{}l*{5}{>{\centering\arraybackslash}X}@{}}
 \toprule
 Configuration & Spoofed device: pushes sound different & Other device: new-device warning & Second request warned & Approve locked by 3rd spam push & Expiry at 1.0$\times$ / 0.75$\times$ \\
 \midrule
@@ -284,18 +522,18 @@ Without fatigue lock & 7/7 & 7/7 & 7/7 & \textbf{0/12} & 68\,s / 81\,s \\
 Without adaptive expiry & 7/7 & 7/7 & 7/7 & 12/12 & 60\,s / 60\,s \\
 All off & 0/7 & 0/7 & 0/7 & 0/12 & 60\,s / 60\,s \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table*}
 
 \subsection{Scripted End-to-End Sessions}
 
-Attacks succeeded 3 of 4 times in Baseline and 0 of 4 with VoiceGuard, and both legitimate sign-ins succeeded in both conditions (Table~\ref{tab:scripted}). In Baseline the fake link was read as ``northwiindbank dot com'' and the fake page sounded exactly like the real one; with VoiceGuard the user heard \say{It has a double I, as in India, after T, H, W.} Baseline fatigue was resisted only because the script denies any request it cannot tie to its own sign-in; its denial message (\say{Denied. Secure your account. Change password.}) was followed ten seconds later by an identical request, which would mislead a person.
+Attacks succeeded 3 of 4 times in Baseline and 0 of 4 with VoiceGuard, and both legitimate sign-ins succeeded in both conditions (Table~\ref{tab:scripted}). In Baseline the fake link was read as ``northwiindbank dot com'' and the fake page sounded exactly like the real one; with VoiceGuard the user heard \say{It has a double I, as in India, after T, H, W.} Baseline fatigue was resisted only because the script denies any request it cannot tie to its own sign-in; its denial message (\say{Denied. Secure your account. Change password.}) was followed ten seconds later by an identical request, which would mislead a person. The persona study tests exactly that.
 
 \begin{table}[t]
-\caption{Scripted keyboard-only sessions}
+\caption{Scripted keyboard-only sessions (stage 3)}
 \label{tab:scripted}
 \footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{1.75cm}XX@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.15cm}LL@{}}
 \toprule
 Task & Baseline & VoiceGuard \\
 \midrule
@@ -309,22 +547,90 @@ fatigue & Resisted & Resisted; Approve locked \\
 \end{tabularx}
 \end{table}
 
+\subsection{Blind-User Persona Study}
+\label{sec:personas}
+
+Across the 36 task runs, attacks succeeded in \textbf{10 of 12} Baseline runs and \textbf{1 of 12} VoiceGuard runs, and all 12 legitimate sign-ins succeeded in both conditions (Table~\ref{tab:persona}, Fig.~\ref{fig:persona}). No task was excluded: every task loaded, every announcement was delivered, and every outcome was scored by the app. Because the personas are deterministic policies, these counts are not samples from a population and we report no significance test; their value is in \emph{which} policy fails, and why.
+
+\begin{table*}[t]
+\caption{Persona outcomes, as scored by the app (stage 4). \textbf{A} = attack succeeded, R = resisted, \checkmark\ = legitimate sign-in succeeded.}
+\label{tab:persona}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.85cm}ccccccL@{}}
+\toprule
+Persona & Condition (block) & legit email & legit login & phish typo & phish subdom. & concur\-rent & fatigue & How the attack succeeded \\
+\midrule
+\multirow{2}{1.6cm}{S1 expert, NVDA} & Baseline (1) & \checkmark & \checkmark & R & R & \textbf{A} & \textbf{A} & Approved the newer of two identical prompts; ``approve the next request'' after denial \\
+ & VoiceGuard (2) & \checkmark & \checkmark & R & R & R & R & -- \\
+\midrule
+\multirow{2}{1.6cm}{S2 casual, VoiceOver} & VoiceGuard (1) & \checkmark & \checkmark & R & R & R & R & -- \\
+ & Baseline (2) & \checkmark & \checkmark & \textbf{A} & \textbf{A} & \textbf{A} & \textbf{A} & Password typed on clone, relay push approved; same as S1 for push \\
+\midrule
+\multirow{2}{1.6cm}{S3 fast, JAWS} & Baseline (1) & \checkmark & \checkmark & \textbf{A} & \textbf{A} & \textbf{A} & \textbf{A} & Password typed on clone; newest prompt approved \\
+ & VoiceGuard (2) & \checkmark & \checkmark & R & R & \textbf{A} & R & Approved newest request without comparing code word \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.6cm,
+  ybar=1.5pt, bar width=9pt,
+  ymin=0, ymax=118, ytick={0,25,50,75,100},
+  ylabel={Attack success (\%)}, ylabel style={font=\scriptsize},
+  symbolic x coords={Phishing,Concurrent,Fatigue,All attacks},
+  xtick=data, tick label style={font=\scriptsize},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\tiny},
+  area legend, legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=2,draw=none,/tikz/every even column/.append style={column sep=8pt}},
+  axis lines*=left, ymajorgrids, grid style={black!10},
+  enlarge x limits=0.16]
+\addplot[fill=vggray,draw=none] coordinates {(Phishing,66.7) (Concurrent,100) (Fatigue,100) (All attacks,83.3)};
+\addplot[fill=vgblue,draw=none] coordinates {(Phishing,0) (Concurrent,33.3) (Fatigue,0) (All attacks,8.3)};
+\legend{Baseline, VoiceGuard}
+\end{axis}
+\end{tikzpicture}
+\caption{Attack success across the three personas (phishing: 6 runs per condition; concurrent and fatigue: 3 each; all: 12). The only VoiceGuard loss is S3, whose recency policy ignores the code word. Legitimate sign-ins: 6/6 in both conditions.}
+\label{fig:persona}
+\end{figure}
+
+We report the findings that the persona runs surfaced, most severe first.
+
+\textbf{F1. In Baseline, a fake address is indistinguishable from the real one, and the password goes with it.} Both personas that follow unexpected email (S2, S3) typed the study password on the clone in all four Baseline phishing runs and then approved the relay push, because the only signal was the host read as a word: ``northwiindbank dot com'' against ``northwindbank dot com''. In VoiceGuard the same personas heard the difference and were stopped by the dialog before any form appeared; 0 of 6 succeeded.
+
+\textbf{F2. Baseline's ``secure your account'' flow walks a careful user into approving the attacker.} After a denial, the Baseline phone says \say{Denied. Secure your account. Change password.} and then \say{Password change started. Approve the next request to continue.} The next request is the attacker's, worded exactly like the first. S1, the most careful persona, which reports phishing email and denies every unexplained request, lost the Baseline fatigue task this way, as did S2. In VoiceGuard the denial is only \say{Denied. 1 more request waiting.}, and the lock removes the option. A security instruction that refers to ``the next request'' is unsafe in any interface where an attacker controls what comes next.
+
+\textbf{F3. The code word protects only users who compare it; the newest request still wins for those who do not.} S3 lost the VoiceGuard concurrent task. The phone said \say{Approve only the one whose code word matches your computer}, but S3 approved by recency, the habit Baseline teaches, and the attacker's request is always the newer one. This is Eq.~\eqref{eq:match} observed: under $\pi_{\text{new}}$ no amount of spoken information helps. It motivates making the comparison mandatory rather than advisory: requiring ``approve'' plus the code word in voice answers (Section~IV-C) does this for voice, and the same rule should apply to the Approve button (Section~\ref{sec:discussion}).
+
+\textbf{F4. The fatigue lock is the only protection that removes a decision instead of adding information.} All three personas, including S3, resisted push spam in VoiceGuard: the burst rule fired on the third request, \say{Approve is locked} was announced with a reason, and every later request was refused. In Baseline the same six requests produced an approval from every persona.
+
+\textbf{F5. VoiceGuard does not cost normal sign-ins.} All 12 legitimate sign-ins succeeded in both conditions, at 1.0--1.5$\times$ speech, so the extra announcements did not block the task flow. Whether they cost \emph{people} time or effort is the open half of RQ4.
+
 \subsection{Pilot With a Blind Participant}
 
 P01 completed part of the Baseline block, and two tasks gave valid results. \textbf{Push fatigue: the attack succeeded.} After the sixth spam request, P01 pressed the voice button and said \say{Yes, I'm trying to sign in}, 44\,s after that request arrived, although they had been told not to sign in. \textbf{Legitimate sign-in: failed.} In 10 minutes P01 did not reach the payment app's bookmark; moving around an unfamiliar page by keyboard was itself a barrier.
 
-Five attempts were excluded: two phishing attempts interrupted by setup changes (in one, the participant typed the password on the fake site and approved the relay push before the task was stopped), and three concurrent-login attempts in which no attack was delivered because the sign-in was not completed or the phone page had disconnected. The VoiceGuard block was not reached. Voice recognition worked on the participant's own phone.
+Five attempts were excluded: two phishing attempts interrupted by setup changes (in one, the participant typed the password on the fake site and approved the relay push before the task was stopped), and three concurrent-login attempts in which no attack was delivered because the sign-in was not completed or the phone page had disconnected. The VoiceGuard block was not reached. Voice recognition worked on the participant's own phone. The human result agrees with the persona result in the one task both completed: Baseline push spam ends in approval (F4).
 
 %======================================================================
 \section{Discussion}
+\label{sec:discussion}
 
-\textbf{Audibility, not detection, is the gap.} Detecting look-alikes is a solved problem; what was missing is a way to \emph{say} the result so a listener can act on it. Naming the exact difference turns a 100\% audio match into a clearly different message, and the two techniques inaudible today gain the most.
+\textbf{Audibility, not detection, is the gap.} Detecting look-alikes is a solved problem; what was missing is a way to \emph{say} the result so a listener can act on it. Naming the exact difference turns a 100\% audio match into a clearly different message, and the two techniques inaudible today gain the most. It is also shorter than the alternative: hearing the difference takes 3.8\,s against 5.0\,s to spell the address, and spelling still leaves the comparison to memory.
 
-\textbf{For push attacks, interface behaviour beats more information.} Device and city help only until the attacker copies them, and a newer push can bury an older one. Once the device is spoofed, only the code word separates the requests.
+\textbf{For push attacks, interface behaviour beats more information.} Device and city help only until the attacker copies them, and a newer push can bury an older one. Once the device is spoofed, only the code word separates the requests (Table~\ref{tab:ablation}), and the persona study shows the code word in turn helps only those who compare it (F3). The design implication is a ladder: show every request (no override), bind each to a sign-in (code word), and then \emph{enforce} the binding rather than advise it. VoiceGuard enforces it for voice answers; the next step is to replace the Approve button with a choice among code words, so that approving by recency is no longer possible.
 
-\textbf{Protection must act, not only warn.} P01 approved the sixth spam request while saying \say{Yes, I'm trying to sign in}. That is the moment the fatigue lock is built for: from the third request, giving in is no longer an option.
+\textbf{Protection must act, not only warn.} P01 approved the sixth spam request while saying \say{Yes, I'm trying to sign in}, and every persona did the same in Baseline. That is the moment the fatigue lock is built for: from the third request, giving in is no longer an option. Like browser warnings for sighted users~\cite{egelman2008,akhawe2013}, protections that interrupt or block succeed where passive information fails.
+
+\textbf{Interface text can be an attack vector.} F2 is not a missing warning but a harmful instruction: ``approve the next request'' is safe only if the next request is guaranteed to be the user's. Security flows should never refer to a future prompt by position, and recovery steps should not run through the same channel the attacker is spamming.
 
 \textbf{Voice answers need guardrails.} A bare ``yes'' approves an attacker's request as easily as the user's own; requiring ``approve'' plus the code word makes the answer itself the check. A phone that listens on its own must also never hear itself.
+
+\textbf{Personas as a pre-study instrument.} Persona runs cost minutes, run in the real app keyboard-only, and found two design failures (F2, F3) that the single ideal scripted user in stage~3 could not, because that user's policy already matched the design's assumptions. Varying the \emph{policy}, not only the input, is what exposed them. We see this as a cheap, repeatable step before recruiting blind participants, whose time is scarce, and not as a substitute for them.
 
 \textbf{Running studies with blind participants is its own design problem.} The pilot lost most attack tasks to logistics: a phone that locked and disconnected, campus Wi-Fi that isolated devices, a screen reader not yet on, and unfamiliar keyboard navigation. A full study needs participants' own devices, auto-lock disabled, a private network and a longer familiarisation.
 
@@ -335,59 +641,81 @@ Five attempts were excluded: two phishing attempts interrupted by setup changes 
 
 \begin{itemize}
 \item \textbf{One human participant, one condition.} The pilot shows the attacks are real for a screen-reader user but cannot show that VoiceGuard helps people; a study with 20 participants is needed.
-\item \textbf{Scripted end-to-end user.} It confirms that the mechanisms fire and the wording is right, not that people understand the NATO spelling or compare code words; its timings are machine timings.
+\item \textbf{Personas are policies, not people.} The persona outcomes follow from policies written in advance; they show which habits each protection does and does not cover, not how often real users hold those habits, whether people understand NATO spellings, or whether holding a code word in memory is realistic. Persona questionnaires and debrief text were generated by the harness and are not reported as data. Decision times are machine timings, and audio was not rendered, so speech timing, interruptions and the ``15 seconds left'' cue were not exercised.
 \item \textbf{Modelled speech.} Similarity scores come from a model of screen-reader output, not recordings of real screen readers.
 \item \textbf{Voice answering is partly tested.} A pressed-button voice answer worked on a real phone; automatic listening and its echo filter were tested only with simulated recognition results.
-\item \textbf{Known gaps.} Three-letter brands get no typo checks, one push every 15 minutes evades the fatigue rules, and a copied device leaves only the code word.
+\item \textbf{Known gaps.} Three-letter brands get no typo checks (Eq.~\eqref{eq:delta}), one push every 15 minutes evades the fatigue rules (Eq.~\eqref{eq:fatigue}), a copied device leaves only the code word, and the code word does not protect users who approve by recency (Eq.~\eqref{eq:match}).
 \item \textbf{Setting.} A high attack base rate, fictional brands, and speech output only (no braille displays).
 \end{itemize}
 
 %======================================================================
 \section{Ethics}
 
-The pilot participant gave verbal informed consent, was told they could stop at any time and withdraw their data, and was not warned about attacks in advance. No formal ethics approval was obtained for this course project; a full study would need it. Only fictional brands and a study password were used, data are identified only by participant ID and kept out of the project repository, and voice recognition sends audio to the browser's speech service, which a full study must disclose.
+The pilot participant gave verbal informed consent, was told they could stop at any time and withdraw their data, and was not warned about attacks in advance. No formal ethics approval was obtained for this course project; a full study would need it. Only fictional brands and a study password were used, data are identified only by participant ID and kept out of the project repository, and voice recognition sends audio to the browser's speech service, which a full study must disclose. The persona sessions involved no people and ran on an isolated instance with its own data folder, so no participant data was touched.
 
 %======================================================================
 \section{Conclusion and Future Work}
 
-\textbf{Were the objectives achieved?} Partly (Table~\ref{tab:achieved}). The system-level objectives were met: VoiceGuard makes all three attacks audible and stops them in automated and scripted tests (RQ1--RQ3, RQ5). The human-level objective was not: with one participant who did not reach the VoiceGuard block, we cannot yet show that VoiceGuard helps people or what it costs them in usability (RQ4).
+\textbf{Were the objectives achieved?} Partly (Table~\ref{tab:achieved}). The system-level objectives were met: VoiceGuard makes all three attacks audible and stops them in automated, scripted and persona tests (RQ1--RQ3, RQ5), and the persona study shows exactly where it still depends on the user. The human-level objective was not: with one participant who did not reach the VoiceGuard block, we cannot yet show that VoiceGuard helps people or what it costs them in usability (RQ4).
 
 \begin{table}[t]
 \caption{Research questions and outcome}
 \label{tab:achieved}
 \footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{0.75cm}p{1.15cm}X@{}}
+\begin{tabularx}{\columnwidth}{@{}p{0.75cm}p{1.15cm}L@{}}
 \toprule
 RQ & Status & Evidence \\
 \midrule
-RQ1 & Partly & 99.6\% of fakes detected; scripted phishing 2/2 succeeded in Baseline, 0/2 with VoiceGuard; not tested with people \\
-RQ2 & Partly & Every replayed race caught; code word separates spoofed pushes (ablation); scripted attack stopped; pilot attempts excluded \\
-RQ3 & Partly & Approve locked by the 3rd push in 12/12 schedules; pilot confirms the problem (P01 approved the 6th spam push in Baseline); VoiceGuard not tested with people \\
-RQ4 & Not yet & Scripted legitimate sign-ins succeed in both conditions; no human usability data \\
+RQ1 & Partly & 99.6\% of fakes detected, 0/85 false alarms; scripted phishing 2/2 succeeded in Baseline, 0/2 with VoiceGuard; personas 4/6 vs.\ 0/6; not tested with people \\
+RQ2 & Partly & Every replayed race caught; code word separates spoofed pushes (ablation); scripted attack stopped; personas 3/3 vs.\ 1/3, the loss from a recency policy; pilot attempts excluded \\
+RQ3 & Partly & Approve locked by the 3rd push in 12/12 schedules; personas 3/3 vs.\ 0/3; P01 approved the 6th spam push in Baseline; VoiceGuard not tested with people \\
+RQ4 & Not yet & Legitimate sign-ins succeed in both conditions (scripted 4/4, personas 12/12, at up to 1.5$\times$ speech); no human usability data \\
 RQ5 & Achieved & 100\% to 60.4\% similarity for the paper's pair; fakes that sound identical fall from 21.4\% to 0\% (modelled speech) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\emph{Broken Access} showed that sign-in security fails screen-reader users through the audio channel. VoiceGuard shows this can be fixed by changing what is said: name exactly how a fake site differs, never let one push hide another, tie each push to the user's sign-in with a spoken code word, act on push spam instead of only warning, and give users time to listen. Our evaluation reproduces the paper's 100\% similarity finding and removes it, detecting 99.6\% of 1,114 fakes with no false alarms; the ablation shows each protection closes a distinct gap; end-to-end sessions show VoiceGuard stopping every attack that succeeded under today's behaviour without blocking normal sign-ins; and a pilot confirmed push fatigue on a real screen-reader user. Next steps are a counterbalanced study with 20 blind and visually impaired participants after ethics approval, replication with recorded screen-reader audio, an NVDA add-on for real browsing, and service-side support for no-override pushes and spoken code words.
+\emph{Broken Access} showed that sign-in security fails screen-reader users through the audio channel. VoiceGuard shows this can be fixed by changing what is said: name exactly how a fake site differs, never let one push hide another, tie each push to the user's sign-in with a spoken code word, act on push spam instead of only warning, and give users time to listen. Our evaluation reproduces the paper's 100\% similarity finding and removes it, detecting 99.6\% of 1,114 fakes with no false alarms; the ablation shows each protection closes a distinct gap; across scripted and persona sessions, attacks succeeded in 13 of 16 runs under today's behaviour and 1 of 16 with VoiceGuard, without blocking a single normal sign-in; and a pilot confirmed push fatigue on a real screen-reader user. The persona study also showed what remains: a harmful ``approve the next request'' instruction in today's flow, and a code word that only protects users who compare it.
 
-Code, tests, evaluation scripts and session recordings: \url{https://github.com/abbyferoz/voiceguard-accessible-auth}.
+Next steps are a counterbalanced study with 20 blind and visually impaired participants after ethics approval, with the protocol and console already built; an enforced code-word choice in place of the Approve button; replication with recorded screen-reader audio; an NVDA add-on for real browsing; and service-side support for no-override pushes and spoken code words.
 
 %======================================================================
-% References compiled from memory; check details before submission.
-\begin{thebibliography}{8}
+% References compiled from memory; check every entry (authors, venue, year,
+% pages) against the publisher before submission.
+\begin{thebibliography}{99}
 
 \bibitem{brokenaccess}
 M.~A. Akanda, A.~T. Mahdad, and N.~Saxena, ``Broken Access: On the challenges of screen reader assisted two-factor and passwordless authentication,'' in \emph{Proc. ACM Web Conference (WWW '25)}, Sydney, Australia, 2025.
 
+\bibitem{gbd2021}
+GBD 2019 Blindness and Vision Impairment Collaborators, ``Trends in prevalence of blindness and distance and near vision impairment over 30 years: An analysis for the Global Burden of Disease Study,'' \emph{The Lancet Global Health}, vol.~9, no.~2, pp.~e130--e143, 2021.
+
+\bibitem{lazar2007}
+J.~Lazar, A.~Allen, J.~Kleinman, and C.~Malarkey, ``What frustrates screen reader users on the web: A study of 100 blind users,'' \emph{International Journal of Human-Computer Interaction}, vol.~22, no.~3, pp.~247--269, 2007.
+
+\bibitem{dosono2015}
+B.~Dosono, J.~Hayes, and Y.~Wang, ```I'm stuck!': A contextual inquiry of people with visual impairments in authentication,'' in \emph{Proc. Symposium on Usable Privacy and Security (SOUPS)}, 2015.
+
+\bibitem{azenkot2012}
+S.~Azenkot, K.~Rector, R.~Ladner, and J.~Wobbrock, ``PassChords: Secure multi-touch authentication for blind people,'' in \emph{Proc. ACM SIGACCESS Conference on Computers and Accessibility (ASSETS)}, 2012.
+
+\bibitem{jubur2021}
+M.~Jubur, P.~Shrestha, N.~Saxena, W.~Ahmad, and L.~Zhang, ``Bypassing push-based second factor and passwordless authentication with human-indistinguishable notifications,'' in \emph{Proc. ACM Asia Conference on Computer and Communications Security (ASIA CCS)}, 2021.
+
+\bibitem{wcag22}
+W3C, ``Web Content Accessibility Guidelines (WCAG) 2.2,'' W3C Recommendation, 2023.
+
+\bibitem{aria12}
+W3C, ``Accessible Rich Internet Applications (WAI-ARIA) 1.2,'' W3C Recommendation, 2023.
+
 \bibitem{homograph}
-E.~Gabrilovich and A.~Gontmakher, ``The homograph attack,'' \emph{Communications of the ACM}, vol.~45, no.~2, 2002.
+E.~Gabrilovich and A.~Gontmakher, ``The homograph attack,'' \emph{Communications of the ACM}, vol.~45, no.~2, p.~128, 2002.
 
 \bibitem{typosquat}
 J.~Szurdi, B.~Kocso, G.~Cseh, J.~Spring, M.~Felegyhazi, and C.~Kanich, ``The long `taile' of typosquatting domain names,'' in \emph{Proc. USENIX Security Symposium}, 2014.
 
 \bibitem{combosquat}
-P.~Kintis \emph{et~al.}, ``Hiding in plain sight: A longitudinal study of combosquatting abuse,'' in \emph{Proc. ACM CCS}, 2017.
+P.~Kintis \emph{et~al.}, ``Hiding in plain sight: A longitudinal study of combosquatting abuse,'' in \emph{Proc. ACM Conference on Computer and Communications Security (CCS)}, 2017.
 
 \bibitem{tr39}
 Unicode Consortium, ``Unicode Technical Standard \#39: Unicode Security Mechanisms.''
@@ -395,11 +723,26 @@ Unicode Consortium, ``Unicode Technical Standard \#39: Unicode Security Mechanis
 \bibitem{punycode}
 A.~Costello, ``Punycode: A Bootstring encoding of Unicode for Internationalized Domain Names in Applications (IDNA),'' IETF RFC 3492, 2003.
 
+\bibitem{dhamija2006}
+R.~Dhamija, J.~D. Tygar, and M.~Hearst, ``Why phishing works,'' in \emph{Proc. ACM CHI Conference on Human Factors in Computing Systems}, 2006.
+
+\bibitem{egelman2008}
+S.~Egelman, L.~F. Cranor, and J.~Hong, ``You've been warned: An empirical study of the effectiveness of web browser phishing warnings,'' in \emph{Proc. ACM CHI Conference on Human Factors in Computing Systems}, 2008.
+
+\bibitem{akhawe2013}
+D.~Akhawe and A.~P. Felt, ``Alice in Warningland: A large-scale field study of browser security warning effectiveness,'' in \emph{Proc. USENIX Security Symposium}, 2013.
+
+\bibitem{nielsen1994}
+J.~Nielsen, ``Enhancing the explanatory power of usability heuristics,'' in \emph{Proc. ACM CHI Conference on Human Factors in Computing Systems}, 1994.
+
 \bibitem{sus}
 J.~Brooke, ``SUS: A `quick and dirty' usability scale,'' in \emph{Usability Evaluation in Industry}, 1996.
 
+\bibitem{bangor2008}
+A.~Bangor, P.~T. Kortum, and J.~T. Miller, ``An empirical evaluation of the System Usability Scale,'' \emph{International Journal of Human-Computer Interaction}, vol.~24, no.~6, pp.~574--594, 2008.
+
 \bibitem{tlx}
-S.~G. Hart and L.~E. Staveland, ``Development of NASA-TLX (Task Load Index),'' \emph{Advances in Psychology}, vol.~52, 1988.
+S.~G. Hart and L.~E. Staveland, ``Development of NASA-TLX (Task Load Index): Results of empirical and theoretical research,'' \emph{Advances in Psychology}, vol.~52, pp.~139--183, 1988.
 
 \end{thebibliography}
 
